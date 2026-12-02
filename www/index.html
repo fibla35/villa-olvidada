@@ -121,6 +121,14 @@ img{-webkit-user-drag:none}
 .ba .top{clip-path:inset(0 50% 0 0)}
 .ba .ln{position:absolute;top:0;bottom:0;left:50%;width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 8px rgba(0,0,0,.5)}
 .ba .ln::after{content:"";position:absolute;top:50%;left:50%;width:34px;height:34px;margin:-17px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;font-weight:700;font-size:16px;text-align:left}
+.opt label,.opt span{flex:none;min-width:84px}.opt b{color:var(--sea)}
+.opt input[type=range]{flex:1;accent-color:#1f7fb6;height:32px}
+.opt select{flex:1;font:600 15px "Baloo 2";padding:6px 8px;border-radius:10px;border:2px solid var(--wood2);background:#fff;min-height:40px}
+.seg{display:flex;flex:1;border:2px solid var(--wood2);border-radius:12px;overflow:hidden}
+.seg button{flex:1;border:0;background:#fff;font:700 15px "Baloo 2";min-height:38px;color:var(--wood);cursor:pointer}
+.seg button.on{background:var(--sea);color:#fff}
+body.lowfx .marker,body.lowfx .pulse,body.lowfx .cell .hi{animation:none}
 /* tutorial */
 .tut{position:absolute;z-index:40;pointer-events:none;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 4px rgba(246,196,69,.8),0 0 24px #ffe066;animation:tut 1s infinite;display:none}
 @keyframes tut{50%{transform:scale(.8)}}
@@ -214,11 +222,14 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 S=load()||fresh();
 // ---------- audio
 let AC,MUTE=false,MUS=null,MUSK='';
+const OPT={mv:70,sv:80,vib:1,gfx:'alta',song:'auto'};try{Object.assign(OPT,JSON.parse(localStorage.getItem('vo-opt')||'{}'))}catch(e){}
+const saveOpt=()=>{try{localStorage.setItem('vo-opt',JSON.stringify(OPT))}catch(e){}};
+const SONGS=[['auto','Automática (según la zona)'],['pueblo','Village'],['tablero1','Paseo por el pueblo'],['tablero2','Tarde junto al mar'],['interludio','Tarde mediterránea'],['misterio','Mystery']];
 try{MUTE=localStorage.getItem('vo-mute')==='1'}catch(e){}
 const SFX={};const SFXN=['boton','burbuja','campana','cofre','encargo','estrella','fusion','fusion_alta','gaviotas','monedas','pista','restaurar','sin_energia','soltar','subir_nivel','tap_generador'];
 function initAudio(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
  SFXN.forEach(n=>fetch('s/sfx_'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(buf=>SFX[n]=buf).catch(()=>{}))}
-function play(n,rate=1,vol=.7){if(document.hidden)return;if(MUTE||!AC||!SFX[n])return;try{const src=AC.createBufferSource(),g=AC.createGain();src.buffer=SFX[n];src.playbackRate.value=rate;g.gain.value=vol;src.connect(g);g.connect(AC.destination);src.start()}catch(e){}}
+function play(n,rate=1,vol=.7){if(document.hidden)return;vol*=OPT.sv/100;if(vol<=0)return;if(MUTE||!AC||!SFX[n])return;try{const src=AC.createBufferSource(),g=AC.createGain();src.buffer=SFX[n];src.playbackRate.value=rate;g.gain.value=vol;src.connect(g);g.connect(AC.destination);src.start()}catch(e){}}
 function snd(kind,lv=1){
  if(kind==='tap')play('tap_generador');
  if(kind==='merge')lv>=6?play('fusion_alta',1+(lv-6)*.04):play('fusion',1+(lv-2)*.06);
@@ -234,17 +245,18 @@ function snd(kind,lv=1){
 }
 // una canción por zona: suena 2 veces y luego la tranquila común (interludio)
 const ZONE_MUSIC={casa:'pueblo',plaza:'tablero1',puerto:'tablero2',faro:'misterio'};let ZONE='casa';
-const PLAYLIST=[];const plFor=z=>[ZONE_MUSIC[z],ZONE_MUSIC[z],'interludio'];const MVOL=.35;let plI=0,FADE=null;
+const PLAYLIST=[];const plFor=z=>[ZONE_MUSIC[z],ZONE_MUSIC[z],'interludio'];let MVOL=.5*OPT.mv/100;let plI=0,FADE=null;
 function fadeTo(a,to,ms,done){const from=a.volume,t0=performance.now();const st=()=>{const k=Math.min(1,(performance.now()-t0)/ms);a.volume=Math.max(0,Math.min(1,from+(to-from)*k));if(k<1)requestAnimationFrame(st);else done&&done()};st()}
-function startTrack(){const pl=plFor(ZONE);const a=new Audio('s/musica_'+pl[plI%pl.length]+'.mp3');a.preload='auto';a.volume=0;MUS=a;
+function startTrack(){const pl=OPT.song==='auto'?plFor(ZONE):[OPT.song];const a=new Audio('s/musica_'+pl[plI%pl.length]+'.mp3');a.preload='auto';a.volume=0;MUS=a;
  a.addEventListener('timeupdate',()=>{if(a===MUS&&a.duration&&a.duration-a.currentTime<4&&!a._x){a._x=1;plI++;const old=a;fadeTo(old,0,3500,()=>old.pause());startTrack()}});
  a.addEventListener('ended',()=>{if(a===MUS){plI++;startTrack()}});
  if(MUTE||document.hidden)return;a.play().then(()=>fadeTo(a,MVOL,3500)).catch(()=>{})}
 function music(){if(MUS)return;startTrack()}
 function setZone(z){if(z===ZONE)return;ZONE=z;plI=0;if(MUS){const old=MUS;old._x=1;fadeTo(old,0,3000,()=>old.pause());startTrack()}}
 document.addEventListener('visibilitychange',()=>{if(!MUS)return;if(document.hidden)MUS.pause();else if(!MUTE){MUS.play().catch(()=>{});fadeTo(MUS,MVOL,800)}});
+function restartMusic(){plI=0;if(MUS){const old=MUS;old._x=1;fadeTo(old,0,800,()=>old.pause());MUS=null}if(AC||document.querySelector('#village.on,#board.on'))startTrack()}
 function setMute(m){MUTE=m;try{localStorage.setItem('vo-mute',m?'1':'0')}catch(e){}if(MUS){if(m)MUS.pause();else{MUS.volume=0;MUS.play().catch(()=>{});fadeTo(MUS,MVOL,800)}}}
-const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+const buzz=ms=>{if(!OPT.vib)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 // ---------- helpers
 const scr=id=>{document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('on',e.id===id));if(id==='village')drawScene();if(id==='board')renderBoard();};
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('#app').appendChild(d);setTimeout(()=>d.remove(),1900)}
@@ -256,7 +268,7 @@ function fly(src,from,to,cb,size=38,dur=650){
   d.style.left=(x-size/2)+'px';d.style.top=(y-size/2)+'px';d.style.transform=`scale(${1+.3*Math.sin(k*Math.PI)})`;
   if(k<1)requestAnimationFrame(st);else{d.remove();cb&&cb()}};st();
 }
-function sparks(x,y,n=12,cls='spark',spread=70){
+function sparks(x,y,n=12,cls='spark',spread=70){if(OPT.gfx==='baja')n=Math.ceil(n/3);
  for(let i=0;i<n;i++){const d=document.createElement('div');d.className='fx '+cls;document.body.appendChild(d);
   const a=Math.random()*Math.PI*2,r=spread*(.4+Math.random()*.8),t0=performance.now(),dur=500+Math.random()*400;
   const w=cls==='puff'?70:16;
@@ -289,7 +301,22 @@ $('#dlg').onclick=()=>{snd('btn');nextLine()};
 // ---------- popup
 function popup(html,onopen){$('#panel').innerHTML=html;$('#pop').classList.add('on');$('#panel').querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{$('#pop').classList.remove('on')});onopen&&onopen($('#panel'))}
 function closePop(){$('#pop').classList.remove('on')}
-function settings(){popup(`<h2>Ajustes</h2><p>Prototipo del capítulo 1.</p><div class="row"><button class="btn small blue" id="mute">${MUTE?'Activar sonido':'Silenciar'}</button><button class="btn blue" data-close>Seguir</button><button class="btn small" id="rst" style="background:linear-gradient(#f07a5a,#c4432a);box-shadow:0 5px 0 #8a2a16">Empezar de cero</button></div>`,p=>{p.querySelector('#mute').onclick=()=>{setMute(!MUTE);p.querySelector('#mute').textContent=MUTE?'Activar sonido':'Silenciar'};p.querySelector('#rst').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()}})}
+function settings(){popup(`<h2>Ajustes</h2>
+<div class="opt"><label for="o-mv">Música <b id="o-mvv">${OPT.mv}%</b></label><input type="range" id="o-mv" min="0" max="100" step="5" value="${OPT.mv}"></div>
+<div class="opt"><label for="o-sv">Efectos <b id="o-svv">${OPT.sv}%</b></label><input type="range" id="o-sv" min="0" max="100" step="5" value="${OPT.sv}"></div>
+<div class="opt"><label for="o-song">Canción</label><select id="o-song">${SONGS.map(([k,n])=>`<option value="${k}"${OPT.song===k?' selected':''}>${n}</option>`).join('')}</select></div>
+<div class="opt"><span>Gráficos</span><div class="seg"><button data-g="alta" class="${OPT.gfx==='alta'?'on':''}">Alta</button><button data-g="baja" class="${OPT.gfx==='baja'?'on':''}">Ahorro</button></div></div>
+<div class="opt"><span>Vibración</span><div class="seg"><button data-v="1" class="${OPT.vib?'on':''}">Sí</button><button data-v="0" class="${!OPT.vib?'on':''}">No</button></div></div>
+<div class="row" style="margin-top:12px"><button class="btn blue" data-close>Listo</button><button class="btn small" id="rst" style="background:linear-gradient(#f07a5a,#c4432a);box-shadow:0 5px 0 #8a2a16">Empezar de cero</button></div>`,p=>{
+ const mv=p.querySelector('#o-mv'),sv=p.querySelector('#o-sv');
+ mv.oninput=()=>{OPT.mv=+mv.value;p.querySelector('#o-mvv').textContent=OPT.mv+'%';MVOL=.5*OPT.mv/100;if(MUS){MUS.volume=MVOL;if(OPT.mv>0&&MUS.paused)MUS.play().catch(()=>{})}saveOpt()};
+ sv.oninput=()=>{OPT.sv=+sv.value;p.querySelector('#o-svv').textContent=OPT.sv+'%';saveOpt()};
+ sv.onchange=()=>play('fusion');
+ p.querySelector('#o-song').onchange=e=>{OPT.song=e.target.value;saveOpt();restartMusic()};
+ p.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{OPT.gfx=b.dataset.g;saveOpt();p.querySelectorAll('[data-g]').forEach(x=>x.classList.toggle('on',x===b));document.body.classList.toggle('lowfx',OPT.gfx==='baja');if($('#village').classList.contains('on'))drawScene()});
+ p.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{OPT.vib=+b.dataset.v;saveOpt();p.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===b));buzz(30)});
+ p.querySelector('#rst').onclick=()=>{popup(`<h2>¿Empezar de cero?</h2><p>Se borrará todo tu progreso.</p><div class="row"><button class="btn blue" data-close>Cancelar</button><button class="btn small" id="rst2" style="background:linear-gradient(#f07a5a,#c4432a);box-shadow:0 5px 0 #8a2a16">Borrar</button></div>`,q=>q.querySelector('#rst2').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()})};
+})}
 function energyShop(){popup(`<h2>Energía</h2><p>Se recupera 1 cada 2 minutos y se llena al subir de nivel.</p><div class="row"><button class="btn" id="buyE">+50 por 60 <img src="${A('ui_moneda')}" style="width:24px;vertical-align:middle"></button><button class="btn blue" id="adE">Ver anuncio: +20</button></div>`,p=>{
  p.querySelector('#buyE').onclick=()=>{if(S.co<60){toast('Te faltan monedas');snd('no');return}S.co-=60;S.en+=50;save();refreshHud();closePop();toast('+50 de energía')};
  p.querySelector('#adE').onclick=()=>{S.en+=20;save();refreshHud();closePop();toast('+20 de energía (anuncio simulado)')}})}
@@ -305,7 +332,7 @@ function buildLayers(){
 }
 function view(){const cv=$('#scene');const w=cv.clientWidth,h=cv.clientHeight;const s=Math.max(w/941,h/1672);return {s,ox:(w-941*s)/2,oy:(h-1672*s)/2,w,h}}
 function drawScene(){
- const cv=$('#scene');const dpr=Math.min(2,window.devicePixelRatio||1);const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;
+ const cv=$('#scene');const dpr=OPT.gfx==='baja'?1:Math.min(2,window.devicePixelRatio||1);const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;
  cv.width=w*dpr;cv.height=h*dpr;const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);const v=view();
  c.drawImage(IM.casa_antes,v.ox,v.oy,941*v.s,1672*v.s);
  layers.forEach((L,i)=>{const a=i<S.rest?(anim[i]??1):0;if(a>0){c.globalAlpha=a;c.drawImage(L,v.ox,v.oy,941*v.s,1672*v.s);c.globalAlpha=1}});
@@ -502,6 +529,7 @@ setInterval(save,5000);
 setInterval(()=>{if($('#village').classList.contains('on')&&Math.random()<.35)play('gaviotas',1,.35)},9000);
 window.addEventListener('resize',()=>{if($('#village').classList.contains('on'))drawScene();else renderBoard()});
 document.addEventListener('pointerdown',()=>{initAudio();if(AC&&AC.state==='suspended')AC.resume()},{passive:true});
+document.body.classList.toggle('lowfx',OPT.gfx==='baja');
 // boot
 Promise.all(['casa_antes','casa_despues'].map(load_)).then(()=>{buildLayers();tickEnergy();
  // preload sprites
