@@ -486,10 +486,9 @@ function discover(it){const k=it.c+it.l;if(!S.seen[k]){S.seen[k]=1;if(it.l>1)toa
 // ---- merge
 function act(from,to){if(to<0||to===from)return false;const a=S.cells[from],b=S.cells[to];if(!a||a.res||(b&&b.res))return false;
  if(a.b||(b&&b.b))return swapOrMove(from,to);
- if(b&&!a.g&&!b.g&&a.c===b.c&&a.l===b.l&&a.l<10){const others=S.cells.map((x,k)=>x&&!x.g&&!x.b&&!x.res&&x.c===a.c&&x.l===a.l&&k!==from&&k!==to?k:-1).filter(k=>k>=0);
+ if(b&&!a.g&&!b.g&&a.c===b.c&&a.l===b.l&&a.l<10){
   S.cells[from]=null;S.cells[to]={c:a.c,l:a.l+1};mergeFx(to,a.l+1);discover(S.cells[to]);taskTick('merge');
-  if(others.length>=3){others.slice(0,3).forEach(k=>S.cells[k]=null);const e=nearestEmpty(to);if(e>=0){S.cells[e]={c:a.c,l:a.l+1};setTimeout(()=>{newCell=e;renderBoard();sparks(ctr($('#grid').children[e]).x,ctr($('#grid').children[e]).y,14)},250)}toast(T('¡Fusión x5! +1 extra'));taskTick('merge',2)}
-  else if(Math.random()<.06&&a.l+1<=8){const e=nearestEmpty(to);if(e>=0){S.cells[e]={c:a.c,l:a.l+1,b:Date.now()+60000};snd('bubble')}}
+  if(Math.random()<.06&&a.l+1<=8){const e=nearestEmpty(to);if(e>=0){S.cells[e]={c:a.c,l:a.l+1,b:Date.now()+60000};snd('bubble')}}
   return true}
  if(b&&a.g&&b.g&&a.g===b.g&&a.l===b.l&&a.l<5){S.cells[from]=null;S.cells[to]={g:a.g,l:a.l+1,ch:GCH[a.l],rd:0};S.gens[a.g]=a.l+1;mergeFx(to,a.l+3);toast(T(CH[chainOfGen(a.g)].gn)+' '+T('mejorada a nivel')+' '+(a.l+1));return true}
  return swapOrMove(from,to)}
