@@ -65,7 +65,7 @@ img{-webkit-user-drag:none}
 .order .it.ok::after{content:"";position:absolute;right:-3px;bottom:-1px;width:16px;height:16px;border-radius:50%;background:#58b12f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/contain;border:1.5px solid #fff}
 .order .rw{font-size:13px;font-weight:800;display:flex;align-items:center;gap:1px;color:var(--wood)}
 .order .rw img{width:18px;height:18px}
-.order .give{position:absolute;inset:auto 4px 4px;min-height:30px;font-size:15px;padding:0;border-radius:10px}
+.order .give{position:absolute;inset:auto 6px 4px;min-height:26px;height:26px;font-size:14px;padding:0;border-radius:9px}
 .order.new{animation:pop .45s}
 .boardwrap{position:absolute;left:0;right:0;top:166px;bottom:70px;display:grid;place-items:center}
 .grid{position:relative;background:url(a/tablero.webp) center/100% 100%;border-radius:10px;box-shadow:0 0 0 5px #e9d4a6,0 0 0 8px #b98a4f,0 8px 20px rgba(0,0,0,.25);display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(9,1fr)}
@@ -164,7 +164,7 @@ const CH={
  antiguos:['Botón de nácar','Moneda antigua','Llave oxidada','Foto descolorida','Carta con lacre','Reloj de bolsillo','Caja de música','Joyero con medallón','Catalejo','Retrato familiar'],
  telas:['Ovillo de hilo','Bobina de hilo','Retal de tela','Pañuelo bordado','Cojín bordado','Mantel de cuadros','Cortina de encaje','Toldo a rayas','Colcha de patchwork','Vela de barca']};
 const GENS={herramientas:{c:'herramientas',n:'Caja de herramientas'},huerto:{c:'huerto',n:'Cesta del huerto'},baul:{c:'antiguos',n:'Baúl del desván'},costurero:{c:'telas',n:'Costurero'}};
-const GCH=[8,10,12,14,16], GCD=[120,100,80,60,45]; // recarga acortada para probar (segundos)
+const GCH=[20,24,28,32,36], GCD=[60,50,40,30,20]; // cargas y recarga (segundos)
 const GDROP=[[1],[.9,.1],[.75,.25],[.6,.3,.1],[.5,.35,.15]];
 const PEOPLE={rosa:'Àvia Rosa',tofol:'Tòfol',laia:'Laia'};
 const LVLXP=[0,8,20,36,56,80,110,145,185,230,280,340,410,490];
@@ -218,7 +218,7 @@ try{MUTE=localStorage.getItem('vo-mute')==='1'}catch(e){}
 const SFX={};const SFXN=['boton','burbuja','campana','cofre','encargo','estrella','fusion','fusion_alta','gaviotas','monedas','pista','restaurar','sin_energia','soltar','subir_nivel','tap_generador'];
 function initAudio(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
  SFXN.forEach(n=>fetch('s/sfx_'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(buf=>SFX[n]=buf).catch(()=>{}))}
-function play(n,rate=1,vol=.8){if(MUTE||!AC||!SFX[n])return;try{const src=AC.createBufferSource(),g=AC.createGain();src.buffer=SFX[n];src.playbackRate.value=rate;g.gain.value=vol;src.connect(g);g.connect(AC.destination);src.start()}catch(e){}}
+function play(n,rate=1,vol=.7){if(document.hidden)return;if(MUTE||!AC||!SFX[n])return;try{const src=AC.createBufferSource(),g=AC.createGain();src.buffer=SFX[n];src.playbackRate.value=rate;g.gain.value=vol;src.connect(g);g.connect(AC.destination);src.start()}catch(e){}}
 function snd(kind,lv=1){
  if(kind==='tap')play('tap_generador');
  if(kind==='merge')lv>=6?play('fusion_alta',1+(lv-6)*.04):play('fusion',1+(lv-2)*.06);
@@ -232,14 +232,18 @@ function snd(kind,lv=1){
  if(kind==='btn')play('boton',1,.6);
  if(kind==='bell')play('campana');
 }
-function music(k){if(MUSK===k&&MUS)return;MUSK=k;const old=MUS;
- if(old){const o=old;let v=o.volume;const f=setInterval(()=>{v-=.05;if(v<=0){clearInterval(f);o.pause()}else o.volume=v},60)}
- MUS=new Audio('s/musica_'+(k==='tablero'?'tablero'+(1+Math.floor(Math.random()*2)):k)+'.mp3');MUS.loop=k!=='tablero';if(k==='tablero')MUS.onended=()=>{MUSK='';music('tablero')};MUS.volume=0;if(MUTE)return;
- MUS.play().then(()=>{let v=0;const f=setInterval(()=>{v+=.04;if(v>=.45){clearInterval(f);v=.45}if(MUS)MUS.volume=v},80)}).catch(()=>{})}
-function setMute(m){MUTE=m;try{localStorage.setItem('vo-mute',m?'1':'0')}catch(e){}if(MUS){if(m)MUS.pause();else MUS.play().catch(()=>{})}}
+const PLAYLIST=['pueblo','tablero1','tablero2'];const MVOL=.35;let plI=0,FADE=null;
+function fadeTo(a,to,ms,done){const from=a.volume,t0=performance.now();const st=()=>{const k=Math.min(1,(performance.now()-t0)/ms);a.volume=Math.max(0,Math.min(1,from+(to-from)*k));if(k<1)requestAnimationFrame(st);else done&&done()};st()}
+function startTrack(){const a=new Audio('s/musica_'+PLAYLIST[plI%PLAYLIST.length]+'.mp3');a.preload='auto';a.volume=0;MUS=a;
+ a.addEventListener('timeupdate',()=>{if(a===MUS&&a.duration&&a.duration-a.currentTime<4&&!a._x){a._x=1;plI++;const old=a;fadeTo(old,0,3500,()=>old.pause());startTrack()}});
+ a.addEventListener('ended',()=>{if(a===MUS){plI++;startTrack()}});
+ if(MUTE||document.hidden)return;a.play().then(()=>fadeTo(a,MVOL,3500)).catch(()=>{})}
+function music(){if(MUS)return;startTrack()}
+document.addEventListener('visibilitychange',()=>{if(!MUS)return;if(document.hidden)MUS.pause();else if(!MUTE){MUS.play().catch(()=>{});fadeTo(MUS,MVOL,800)}});
+function setMute(m){MUTE=m;try{localStorage.setItem('vo-mute',m?'1':'0')}catch(e){}if(MUS){if(m)MUS.pause();else{MUS.volume=0;MUS.play().catch(()=>{});fadeTo(MUS,MVOL,800)}}}
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 // ---------- helpers
-const scr=id=>{document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('on',e.id===id));if(AC&&MUSK!=='misterio'){if(id==='board')music('tablero');if(id==='village')music('pueblo')}if(id==='village')drawScene();if(id==='board')renderBoard();};
+const scr=id=>{document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('on',e.id===id));if(id==='village')drawScene();if(id==='board')renderBoard();};
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('#app').appendChild(d);setTimeout(()=>d.remove(),1900)}
 function rect(el){return el.getBoundingClientRect()}
 function fly(src,from,to,cb,size=38,dur=650){
@@ -257,7 +261,9 @@ function sparks(x,y,n=12,cls='spark',spread=70){
 }
 // ---------- energy & level
 function tickEnergy(){const now=Date.now();if(S.en>=100){S.et=now;return}const g=Math.floor((now-S.et)/120000);if(g>0){S.en=Math.min(100,S.en+g);S.et+=g*120000;if(S.en>=100)S.et=now}}
+const hudKey={};
 function hud(el){
+ const hk=[S.lv,S.xp,S.en,S.co,S.st].join();if(hudKey[el.id]===hk)return;hudKey[el.id]=hk;
  const need=LVLXP[S.lv]||LVLXP.at(-1)+80, prev=LVLXP[S.lv-1]||0;const pct=Math.max(0,Math.min(100,(S.xp-prev)/(need-prev)*100));
  el.innerHTML=`<div class="chip lv">Nv ${S.lv}<div class="xp"><i style="width:${pct}%"></i></div></div>
  <div class="chip" id="${el.id}-en"><img src="${A('ui_energia')}" alt="">${S.en}</div>
@@ -280,7 +286,7 @@ $('#dlg').onclick=()=>{snd('btn');nextLine()};
 // ---------- popup
 function popup(html,onopen){$('#panel').innerHTML=html;$('#pop').classList.add('on');$('#panel').querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{$('#pop').classList.remove('on')});onopen&&onopen($('#panel'))}
 function closePop(){$('#pop').classList.remove('on')}
-function settings(){popup(`<h2>Ajustes</h2><p>Prototipo para probar el capítulo 1. La recarga de los generadores está acortada para probar más rápido.</p><div class="row"><button class="btn small blue" id="mute">${MUTE?'Activar sonido':'Silenciar'}</button><button class="btn blue" data-close>Seguir</button><button class="btn small" id="rst" style="background:linear-gradient(#f07a5a,#c4432a);box-shadow:0 5px 0 #8a2a16">Empezar de cero</button></div>`,p=>{p.querySelector('#mute').onclick=()=>{setMute(!MUTE);p.querySelector('#mute').textContent=MUTE?'Activar sonido':'Silenciar'};p.querySelector('#rst').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()}})}
+function settings(){popup(`<h2>Ajustes</h2><p>Prototipo del capítulo 1.</p><div class="row"><button class="btn small blue" id="mute">${MUTE?'Activar sonido':'Silenciar'}</button><button class="btn blue" data-close>Seguir</button><button class="btn small" id="rst" style="background:linear-gradient(#f07a5a,#c4432a);box-shadow:0 5px 0 #8a2a16">Empezar de cero</button></div>`,p=>{p.querySelector('#mute').onclick=()=>{setMute(!MUTE);p.querySelector('#mute').textContent=MUTE?'Activar sonido':'Silenciar'};p.querySelector('#rst').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()}})}
 function energyShop(){popup(`<h2>Energía</h2><p>Se recupera 1 cada 2 minutos y se llena al subir de nivel.</p><div class="row"><button class="btn" id="buyE">+50 por 60 <img src="${A('ui_moneda')}" style="width:24px;vertical-align:middle"></button><button class="btn blue" id="adE">Ver anuncio: +20</button></div>`,p=>{
  p.querySelector('#buyE').onclick=()=>{if(S.co<60){toast('Te faltan monedas');snd('no');return}S.co-=60;S.en+=50;save();refreshHud();closePop();toast('+50 de energía')};
  p.querySelector('#adE').onclick=()=>{S.en+=20;save();refreshHud();closePop();toast('+20 de energía (anuncio simulado)')}})}
@@ -353,18 +359,24 @@ function nearestEmpty(from){let best=-1,bd=1e9;const fx=from%7,fy=Math.floor(fro
 function itemImg(c){return c.g?A(`gen_${c.g}_${c.l}`):A(`${c.c}_${String(c.l).padStart(2,'0')}`)}
 function itemName(c){return c.g?`${GENS[c.g].n} (nivel ${c.l})`:`${CH[c.c][c.l-1]} (nivel ${c.l})`}
 function genState(c){const now=Date.now();if(c.ch<=0&&c.rd&&now>=c.rd){c.ch=GCH[c.l-1];c.rd=0}return c}
-function renderBoard(){
+const cellKey=[];
+function renderBoard(full){
  hud($('#bhud'));sizeGrid();
  const g=$('#grid');if(!g.children.length){for(let i=0;i<63;i++){const d=document.createElement('div');d.className='cell';d.dataset.i=i;g.appendChild(d)}}
  const want=wantedSet();
- [...g.children].forEach((d,i)=>{const c=S.cells[i];d.className='cell'+(i===sel?' sel':'');
-  if(!c||c.res){d.innerHTML='';return}
-  if(c.g)genState(c);
-  let extra='';if(c.g){d.classList.add('gen');if(c.ch<=0){d.classList.add('cool');extra=`<div class="tm">${fmt(Math.max(0,c.rd-Date.now()))}</div>`}else extra=`<div class="ch">${c.ch}</div>`}
-  const hi=(!c.g&&want.has(c.c+c.l))?'<div class="hi"></div>':'';
-  d.innerHTML=`${hi}<div class="it${i===newCell?' popin':''}"><img src="${itemImg(c)}" alt=""></div>${extra}`});
+ [...g.children].forEach((d,i)=>{const c=S.cells[i];
+  let key='e';if(c&&!c.res){if(c.g)genState(c);key=(c.g?'g'+c.g:c.c)+c.l+(c.g?(c.ch<=0?'c':'r'+c.ch):'')+((!c.g&&want.has(c.c+c.l))?'h':'')+(i===newCell?'n':'')}
+  d.classList.toggle('sel',i===sel);
+  if(c&&c.g&&c.ch<=0){const tm=d.querySelector('.tm');if(tm)tm.textContent=fmt(Math.max(0,c.rd-Date.now()))}
+  if(cellKey[i]===key&&!full)return;cellKey[i]=key;
+  d.classList.toggle('gen',!!(c&&c.g));d.classList.toggle('cool',!!(c&&c.g&&c.ch<=0));
+  if(key==='e'){d.innerHTML='';return}
+  let extra='';if(c.g){extra=c.ch<=0?`<div class="tm">${fmt(Math.max(0,c.rd-Date.now()))}</div>`:`<div class="ch">${c.ch}</div>`}
+  const hi=key.endsWith('h')||key.includes('hn')?'<div class="hi"></div>':'';
+  d.innerHTML=`${hi}<div class="it${i===newCell?' popin':''}"><img src="${itemImg(c)}" alt="" decoding="async"></div>${extra}`});
  newCell=-1;renderOrders();
 }
+let lastOrdersKey='';
 function fmt(ms){const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function sizeGrid(){const w=$('.boardwrap');const W=w.clientWidth-24,H=w.clientHeight-16;const ar=874/1326;let gw=W,gh=W/ar;if(gh>H){gh=H;gw=H*ar}const g=$('#grid');g.style.width=gw+'px';g.style.height=gh+'px'}
 function cellAt(x,y){const els=document.elementsFromPoint(x,y);const c=els.find(e=>e.classList&&e.classList.contains('cell'));return c?+c.dataset.i:-1}
@@ -376,7 +388,7 @@ function fillOrders(){while(S.orders.length<3){const av=availableScript();if(av.
 function wantedSet(){const s=new Set();S.orders.forEach(o=>o.it.forEach(([c,l])=>s.add(c+l)));return s}
 function have(o){const used=new Set();return o.it.map(([c,l])=>{const i=S.cells.findIndex((x,k)=>x&&!x.g&&x.c===c&&x.l===l&&!used.has(k));if(i>=0)used.add(i);return i})}
 function renderOrders(){
- fillOrders();const box=$('#orders');box.innerHTML='';
+ fillOrders();const okey=JSON.stringify(S.orders.map(o=>[o.w,o.it,have(o).map(i=>i>=0)]))+S.flags.t_give;if(okey===lastOrdersKey)return;lastOrdersKey=okey;const box=$('#orders');box.innerHTML='';
  S.orders.forEach((o,k)=>{const h=have(o);const ok=h.every(i=>i>=0);
   const d=document.createElement('div');d.className='order'+(o.isNew?' new':'');o.isNew=0;
   d.innerHTML=`<div class="face" style="background-image:url(${A(o.w+'_neutral')})"></div><div class="its">${o.it.map(([c,l],j)=>`<div class="it${h[j]>=0?' ok':''}"><img src="${A(c+'_'+String(l).padStart(2,'0'))}" alt="${CH[c][l-1]}"></div>`).join('')}</div>
@@ -404,12 +416,15 @@ function deliver(k,cardEl){
   if(!S.flags.t_back&&S.st>=1&&S.rest===0){S.flags.t_back=1;showTut($('#toVillage'),'Vuelve a la casa');}
  }
 }
-function clue(){snd('clue');music('misterio');popup(`<h2>Pista 1</h2><img class="big" src="${A('foto_grande')}" alt="Foto antigua"><p>«Pere y Elena, verano del 86»</p><div class="row"><button class="btn" data-close>Seguir</button></div>`);
- setTimeout(()=>{$('#pop').addEventListener('click',function f(e){if(e.target.closest('[data-close]')){$('#pop').removeEventListener('click',f);say([['laia','sorpresa','¿Elena? La abuela se llamaba Carme…'],['rosa','triste','Eso es agua pasada, nena. Sigamos con la casa, ¿quieres?']],()=>music($('#board').classList.contains('on')?'tablero':'pueblo'))}})},50)}
+function clue(){snd('clue');popup(`<h2>Pista 1</h2><img class="big" src="${A('foto_grande')}" alt="Foto antigua"><p>«Pere y Elena, verano del 86»</p><div class="row"><button class="btn" data-close>Seguir</button></div>`);
+ setTimeout(()=>{$('#pop').addEventListener('click',function f(e){if(e.target.closest('[data-close]')){$('#pop').removeEventListener('click',f);say([['laia','sorpresa','¿Elena? La abuela se llamaba Carme…'],['rosa','triste','Eso es agua pasada, nena. Sigamos con la casa, ¿quieres?']])}})},50)}
 // produce
 function produce(i){
  const c=genState(S.cells[i]);
- if(c.ch<=0){toast('Recargando: '+fmt(c.rd-Date.now()));snd('no');return}
+ if(c.ch<=0){snd('btn');popup(`<h2>${GENS[c.g].n}</h2><p>Se está recargando. Lista en ${fmt(c.rd-Date.now())}.</p><div class="row"><button class="btn" id="rcC">Recargar: 10 <img src="${A('ui_moneda')}" style="width:24px;vertical-align:middle"></button><button class="btn blue" id="rcA">Anuncio: gratis</button></div>`,p=>{
+  const ok=()=>{c.ch=GCH[c.l-1];c.rd=0;save();closePop();renderBoard();toast('¡Recargada!')};
+  p.querySelector('#rcC').onclick=()=>{if(S.co<10){toast('Te faltan monedas');snd('no');return}S.co-=10;refreshHud();ok()};
+  p.querySelector('#rcA').onclick=ok});return}
  tickEnergy();if(S.en<1){snd('no');energyShop();return}
  const j=nearestEmpty(i);if(j<0){toast('¡Tablero lleno! Junta o vende objetos');snd('no');return}
  const r=Math.random(),pr=GDROP[c.l-1];let acc=0,lv=1;for(let k=0;k<pr.length;k++){acc+=pr[k];if(r<=acc){lv=k+1;break}}
@@ -475,11 +490,11 @@ function tutStep(){
  else{const gi=S.cells.findIndex(c=>c&&c.g==='herramientas');if(gi>=0)showTut(g.children[gi],'Toca la caja de herramientas')}
 }
 // navigation
-$('#play').onclick=async()=>{initAudio();music('pueblo');snd('btn');scr('village');if(!S.flags.intro){say([['laia','sorpresa','¿Esto es la casa? El notario dijo que «necesitaba algún retoque»…'],['rosa','feliz','¡Tú debes de ser la nieta de Pere! Tienes sus mismos ojos.'],['rosa','neutral','Toma, la caja de herramientas de tu abuelo. Vamos a ponerla a trabajar.']],()=>{S.flags.intro=1;save();scr('board');tutStep()})}};
+$('#play').onclick=async()=>{initAudio();music();snd('btn');scr('village');if(!S.flags.intro){say([['laia','sorpresa','¿Esto es la casa? El notario dijo que «necesitaba algún retoque»…'],['rosa','feliz','¡Tú debes de ser la nieta de Pere! Tienes sus mismos ojos.'],['rosa','neutral','Toma, la caja de herramientas de tu abuelo. Vamos a ponerla a trabajar.']],()=>{S.flags.intro=1;save();scr('board');tutStep()})}};
 $('#toBoard').onclick=()=>{hideTut();scr('board');tutStep()};
 $('#toVillage').onclick=()=>{hideTut();sel=-1;scr('village')};
 // timers
-setInterval(()=>{tickEnergy();if($('#board').classList.contains('on')&&!drag){const anyCool=S.cells.some(c=>c&&c.g&&c.ch<=0);if(anyCool)renderBoard();else hud($('#bhud'))}},1000);
+setInterval(()=>{tickEnergy();if($('#board').classList.contains('on')&&!drag){renderBoard()}else if($('#village').classList.contains('on'))hud($('#vhud'))},1000);
 setInterval(save,5000);
 setInterval(()=>{if($('#village').classList.contains('on')&&Math.random()<.35)play('gaviotas',1,.35)},9000);
 window.addEventListener('resize',()=>{if($('#village').classList.contains('on'))drawScene();else renderBoard()});
