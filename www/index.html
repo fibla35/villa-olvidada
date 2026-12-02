@@ -232,13 +232,16 @@ function snd(kind,lv=1){
  if(kind==='btn')play('boton',1,.6);
  if(kind==='bell')play('campana');
 }
-const PLAYLIST=['pueblo','tablero1','tablero2'];const MVOL=.35;let plI=0,FADE=null;
+// una canción por zona: suena 2 veces y luego la tranquila común (interludio)
+const ZONE_MUSIC={casa:'pueblo',plaza:'tablero1',puerto:'tablero2',faro:'misterio'};let ZONE='casa';
+const PLAYLIST=[];const plFor=z=>[ZONE_MUSIC[z],ZONE_MUSIC[z],'interludio'];const MVOL=.35;let plI=0,FADE=null;
 function fadeTo(a,to,ms,done){const from=a.volume,t0=performance.now();const st=()=>{const k=Math.min(1,(performance.now()-t0)/ms);a.volume=Math.max(0,Math.min(1,from+(to-from)*k));if(k<1)requestAnimationFrame(st);else done&&done()};st()}
-function startTrack(){const a=new Audio('s/musica_'+PLAYLIST[plI%PLAYLIST.length]+'.mp3');a.preload='auto';a.volume=0;MUS=a;
+function startTrack(){const pl=plFor(ZONE);const a=new Audio('s/musica_'+pl[plI%pl.length]+'.mp3');a.preload='auto';a.volume=0;MUS=a;
  a.addEventListener('timeupdate',()=>{if(a===MUS&&a.duration&&a.duration-a.currentTime<4&&!a._x){a._x=1;plI++;const old=a;fadeTo(old,0,3500,()=>old.pause());startTrack()}});
  a.addEventListener('ended',()=>{if(a===MUS){plI++;startTrack()}});
  if(MUTE||document.hidden)return;a.play().then(()=>fadeTo(a,MVOL,3500)).catch(()=>{})}
 function music(){if(MUS)return;startTrack()}
+function setZone(z){if(z===ZONE)return;ZONE=z;plI=0;if(MUS){const old=MUS;old._x=1;fadeTo(old,0,3000,()=>old.pause());startTrack()}}
 document.addEventListener('visibilitychange',()=>{if(!MUS)return;if(document.hidden)MUS.pause();else if(!MUTE){MUS.play().catch(()=>{});fadeTo(MUS,MVOL,800)}});
 function setMute(m){MUTE=m;try{localStorage.setItem('vo-mute',m?'1':'0')}catch(e){}if(MUS){if(m)MUS.pause();else{MUS.volume=0;MUS.play().catch(()=>{});fadeTo(MUS,MVOL,800)}}}
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
