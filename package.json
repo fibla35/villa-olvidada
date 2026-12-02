@@ -1,14 +1,16 @@
 {
   "name": "villa-olvidada",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Villa Olvidada: juego de fusión y restauración en un pueblo mediterráneo con misterio",
   "dependencies": {
-    "@capacitor/android": "^7.0.0",
-    "@capacitor/core": "^7.0.0"
+    "@capacitor-community/admob": "^8.5.1",
+    "@capacitor/android": "^8.3.7",
+    "@capacitor/core": "^8.3.7",
+    "cordova-plugin-purchase": "^13.20.0"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
-    "@capacitor/cli": "^7.0.0"
+    "@capacitor/cli": "^8.3.7"
   }
 }

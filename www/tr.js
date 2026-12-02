@@ -615,5 +615,79 @@ Cartas de Elena a Pere desde 1990, sin remite. «Cuida de mi hijo cuando venga a
 La confesión de Valls@@La confessió d'en Valls@@Valls's confession
 «Apagué el faro para asustar al pueblo y comprarlo barato. No quería que nadie muriera.»@@«Vaig apagar el far per espantar el poble i comprar-lo barat. No volia que morís ningú.»@@«I put out the light to scare the village and buy it cheap. I never meant for anyone to die.»
 Elena vuelve a casa@@L'Elena torna a casa@@Elena comes home
-Elena regresa al pueblo después de 39 años. La luz del faro vuelve a encenderse.@@L'Elena torna al poble després de 39 anys. La llum del far es torna a encendre.@@Elena returns after 39 years. The lighthouse light shines once more.`;
+Elena regresa al pueblo después de 39 años. La luz del faro vuelve a encenderse.@@L'Elena torna al poble després de 39 anys. La llum del far es torna a encendre.@@Elena returns after 39 years. The lighthouse light shines once more.
+Camino de entrada@@Camí d'entrada@@Entrance path
+Suelo empedrado@@Terra empedrada@@Cobbled ground
+Puerta principal@@Porta principal@@Front door
+Ventanas@@Finestres@@Windows
+Fachada@@Façana@@Façade
+Muro lateral@@Mur lateral@@Side wall
+Tejado@@Teulada@@Roof
+Chimenea y tejas@@Xemeneia i teules@@Chimney and tiles
+Jardín izquierdo@@Jardí esquerre@@Left garden
+Balcones@@Balcons@@Balconies
+Ventanas altas@@Finestres altes@@Upper windows
+Rincón derecho@@Racó dret@@Right corner
+Orilla y barcas@@Riba i barques@@Shore and boats
+Vistas al mar@@Vistes al mar@@Sea view
+Escalones@@Graons@@Steps
+Cielo despejado@@Cel serè@@Clear sky
+Torre@@Torre@@Tower
+Buganvillas@@Buguenvíl·lees@@Bougainvillea
+Agua y muelle@@Aigua i moll@@Water and quay
+Embarcadero@@Embarcador@@Jetty
+Luz del día@@Llum del dia@@Daylight
+Árboles@@Arbres@@Trees
+Plantas y setos@@Plantes i bardisses@@Plants and hedges
+Ala izquierda@@Ala esquerra@@Left wing
+Suelo de madera@@Terra de fusta@@Wooden floor
+Baúl y alfombra@@Bagul i catifa@@Chest and rug
+Estanterías@@Prestatgeries@@Shelves
+Lámpara@@Llum@@Lamp
+Rincón del reloj@@Racó del rellotge@@Clock corner
+Ventana redonda@@Finestra rodona@@Round window
+Vigas del techo@@Bigues del sostre@@Ceiling beams
+Muro central@@Mur central@@Central wall
+Parterre@@Parterre@@Flowerbed
+Decorar@@Decorar@@Decorate
+Quitar@@Treure@@Remove
+Toca un adorno para ponerlo y arrástralo.@@Toca un ornament per posar-lo i arrossega'l.@@Tap a decoration to place it, then drag it.
+Un adorno para tus rincones restaurados.@@Un ornament per als teus racons restaurats.@@A decoration for your restored spots.
+Máximo 8 adornos por lugar@@Màxim 8 ornaments per lloc@@Max 8 decorations per place
+¡Nuevo adorno! Úsalo con el botón Decorar.@@Nou ornament! Fes-lo servir amb el botó Decorar.@@New decoration! Use it with the Decorate button.
+Banco de madera@@Banc de fusta@@Wooden bench
+Geranios@@Geranis@@Geraniums
+Farola@@Fanal@@Street lamp
+Limonero@@Llimoner@@Lemon tree
+Banco de hierro@@Banc de ferro@@Iron bench
+Cesta colgante@@Cistella penjant@@Hanging basket
+Carro de flores@@Carro de flors@@Flower cart
+Bebedero de pájaros@@Abeurador d'ocells@@Bird bath
+Farolillos@@Fanalets@@Lanterns
+Banco de mosaico@@Banc de mosaic@@Mosaic bench
+Mesa con sombrilla@@Taula amb para-sol@@Table with parasol
+Fuente de piedra@@Font de pedra@@Stone fountain
+Pozo@@Pou@@Well
+Pérgola@@Pèrgola@@Pergola
+Fuente de azulejos@@Font de rajoles@@Tiled fountain
+Logros@@Assoliments@@Achievements
+Fusiones@@Fusions@@Merges
+Encargos entregados@@Encàrrecs lliurats@@Orders delivered
+Reparaciones@@Reparacions@@Repairs
+Capítulos completados@@Capítols completats@@Chapters completed
+Adornos conseguidos@@Ornaments aconseguits@@Decorations collected
+Pistas encontradas@@Pistes trobades@@Clues found
+Nivel alcanzado@@Nivell assolit@@Level reached
+¡Completado!@@Completat!@@Completed!
+¡Compra completada!@@Compra completada!@@Purchase complete!
+No se pudo completar la compra@@No s'ha pogut completar la compra@@The purchase could not be completed
+La tienda no está disponible ahora@@La botiga no està disponible ara@@The store is not available right now
+Has visto todos los anuncios de hoy@@Ja has vist tots els anuncis d'avui@@You've watched all of today's ads
+No hay anuncios ahora, prueba en un momento@@Ara no hi ha anuncis, prova-ho d'aquí a una estona@@No ads right now, try again in a moment
+Anuncio@@Anunci@@Ad
+(demostración web)@@(demostració web)@@(web demo)
+Ver anuncio@@Veure anunci@@Watch ad
+Pagos seguros con Google Play.@@Pagaments segurs amb Google Play.@@Secure payments with Google Play.
+Gemas gratis@@Gemmes gratis@@Free gems
+quedan hoy@@en queden avui@@left today`;
 (function(){window.TR={ca:{},en:{}};TRX.split('\n').forEach(l=>{const p=l.split('@@');if(p.length===3){TR.ca[p[0]]=p[1];TR.en[p[0]]=p[2]}})})();
