@@ -2,9 +2,10 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Villa Olvidada</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
-<style>
+
+
+<style>@font-face{font-family:'Baloo 2';font-style:normal;font-weight:500;font-display:swap;src:url(f/baloo-500.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-21FF,U+2212,U+2215}@font-face{font-family:'Baloo 2';font-style:normal;font-weight:500;font-display:swap;src:url(f/baloo-ext-500.woff2) format('woff2');unicode-range:U+0100-024F,U+1E00-1EFF,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Baloo 2';font-style:normal;font-weight:700;font-display:swap;src:url(f/baloo-700.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-21FF,U+2212,U+2215}@font-face{font-family:'Baloo 2';font-style:normal;font-weight:700;font-display:swap;src:url(f/baloo-ext-700.woff2) format('woff2');unicode-range:U+0100-024F,U+1E00-1EFF,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Baloo 2';font-style:normal;font-weight:800;font-display:swap;src:url(f/baloo-800.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-21FF,U+2212,U+2215}@font-face{font-family:'Baloo 2';font-style:normal;font-weight:800;font-display:swap;src:url(f/baloo-ext-800.woff2) format('woff2');unicode-range:U+0100-024F,U+1E00-1EFF,U+2C60-2C7F,U+A720-A7FF}
+
 /* VOICE: juego móvil cálido y jugoso. IDEA: pueblo mediterráneo que se repara pieza a pieza.
    PICTURE: escenas pintadas a pantalla completa. COLOUR/TYPE: madera, crema, azul mar, oro; Baloo 2.
    LAYOUT: app vertical; HUD arriba, contenido, barra inferior. */
@@ -30,7 +31,7 @@ button{font-family:inherit}
 #title .go:active{transform:translate(-50%,3px)}
 #title .lbar{position:absolute;bottom:10%;left:15%;right:15%;height:16px;border-radius:9px;background:rgba(58,30,10,.7);border:2px solid #e8b24a;overflow:hidden}
 #title .lbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffe066,#f6a623);transition:width .2s}
-#title .ver{position:absolute;bottom:2%;right:3%;color:#fff;font-size:12px;opacity:.8;text-shadow:0 1px 2px #000}
+#title .ver{position:absolute;bottom:2%;right:3%;color:#fff;font-size:12px;opacity:.8;text-shadow:0 1px 2px #000;z-index:5;padding:8px;cursor:pointer}
 /* HUD */
 .hud{position:absolute;top:0;left:0;right:0;display:flex;gap:4px;align-items:center;padding:7px 6px 5px;z-index:5}
 .chip{display:flex;align-items:center;gap:1px;background:rgba(58,30,10,.85);border:2px solid #e8b24a;border-radius:18px;height:32px;padding:0 8px 0 1px;color:#fff;font-weight:800;font-size:15px;white-space:nowrap;cursor:pointer}
@@ -66,7 +67,8 @@ button{font-family:inherit}
 .card.done .pr{background:#e5a51c}
 .bottombar{position:absolute;left:0;right:0;bottom:0;height:74px;display:flex;justify-content:space-around;align-items:center;z-index:6;background:linear-gradient(#7a4520,#5c3216);border-top:3px solid #e8b24a;padding:0 4px}
 .bb{display:flex;flex-direction:column;align-items:center;border:0;background:none;color:#fff;font:800 12px "Baloo 2";cursor:pointer;position:relative;min-width:50px;font-size:11px}
-.bb img{width:44px;height:44px}
+.bb img{width:42px;height:42px}.bb span{white-space:nowrap}
+@media (max-width:380px){.bottombar .bb{min-width:0;font-size:10px}.bottombar .bb img{width:38px;height:38px}.bb.main{padding:4px 10px;font-size:15px}}
 .bb .dot{position:absolute;top:0;right:6px;width:14px;height:14px;border-radius:50%;background:#e0352b;border:2px solid #fff}
 .bb.main{background:linear-gradient(#7fd34a,#4c9e25);border-radius:16px;padding:4px 14px;box-shadow:0 4px 0 #2f6c15;font-size:16px;min-height:54px;justify-content:center}
 /* zone */
@@ -208,7 +210,7 @@ body.lowfx .marker,body.lowfx .pulse,body.lowfx .cell .hi,body.lowfx .tool.ready
 </style></head>
 <body>
 <div id="app">
- <div class="screen on" id="title"><img class="logo" id="logo" alt="Villa Olvidada"><div class="lbar" id="lbar"><i id="lprog"></i></div><button class="btn go pulse" id="play" style="display:none"></button><div class="ver">v1.0</div></div>
+ <div class="screen on" id="title"><img class="logo" id="logo" alt="Villa Olvidada"><div class="lbar" id="lbar"><i id="lprog"></i></div><button class="btn go pulse" id="play" style="display:none"></button><div class="ver" id="ver">v1.1</div></div>
  <div class="screen" id="village"><div class="hud" id="vhud"></div><div class="vscroll" id="vscroll"></div>
   <div class="bottombar"><button class="bb" id="bShop"><img src="a/ic_tienda.webp" alt=""><span data-t="Tienda"></span></button><button class="bb" id="bDaily"><img src="a/ic_calendario.webp" alt=""><span data-t="Premio diario"></span></button><button class="bb main" id="bPlay"><span data-t="Al tablero"></span></button><button class="bb" id="bTasks"><img src="a/ic_buzon.webp" alt=""><span data-t="Tareas"></span></button><button class="bb" id="bAch"><img src="a/ic_logros.webp" alt=""><span data-t="Logros"></span></button><button class="bb" id="bAlbum"><img src="a/mk_album.webp" alt=""><span data-t="Álbum"></span></button></div></div>
  <div class="screen" id="zone"><canvas id="scene"></canvas><div class="hud" id="zhud"></div><div class="ztitle" id="ztitle"></div><div id="decos"></div><div id="markers"></div><button class="dbtn" id="bDeco"><img src="a/d/banco_mosaico.webp" alt=""><span data-t="Decorar">Decorar</span></button><div class="dtray" id="dtray"></div>
@@ -446,12 +448,12 @@ function sizeGrid(){const w=$('.boardwrap');const W=w.clientWidth-20,H=w.clientH
 const cellAt=(x,y)=>{const c=document.elementsFromPoint(x,y).find(e=>e.classList&&e.classList.contains('cell'));return c?+c.dataset.i:-1};
 // ---- orders
 const SCRIPT=[{w:'rosa',it:[['herramientas',2]],say:'Para la silla de mi bar, que cojea más que yo.'},{w:'rosa',it:[['huerto',2]],say:'Hace años que no veo nada verde por aquí.'},{w:'rosa',it:[['herramientas',3],['huerto',3]]},{w:'rosa',it:[['herramientas',4]],say:'Tu abuelo me lo pedía prestado cada semana y nunca lo devolvía.'},{w:'tofol',it:[['herramientas',2],['herramientas',2]],say:'No es un favor. Te lo pagaré.'},{w:'rosa',it:[['antiguos',4]],clue:1},{w:'tofol',it:[['huerto',5]],say:'Para… para nadie. Para una maceta.'}];
-function lvRange(){const z=ZI[S.cur];if(z.ev)return [3,6];const i=z.idx;const mx=Math.min(8,3+Math.floor(i/9));return [Math.max(2,mx-3),mx]}
+function lvRange(){const z=ZI[S.cur];if(z.ev)return [3,6];const i=z.idx;const mx=Math.min(7,3+Math.floor(i/10));return [Math.max(2,mx-3),mx]}
 function newOrder(){const z=ZI[S.cur];const sd=S.ordersDone[z.id]||0;
  if(z.id==='casa'&&sd<SCRIPT.length&&!S.orders[z.id].some(o=>o.si===sd)){const o=SCRIPT[sd];return {...o,si:sd,st:Math.max(1,Math.round(o.it.reduce((a,b)=>a+b[1],0)/3))}}
  const [lo,hi]=lvRange();const chs=z.ch;const n=Math.random()<.55?1:2;const it=[];for(let k=0;k<n;k++){const c=chs[Math.floor(Math.random()*chs.length)];it.push([c,lo+Math.floor(Math.random()*(hi-lo+1))])}
  const act=z.ev?4:actOf(z.idx);const pool=ACTPEOPLE[act];const sum=it.reduce((a,b)=>a+b[1],0);
- return {w:pool[Math.floor(Math.random()*pool.length)],it,st:Math.max(1,Math.min(4,Math.round(sum/3)))}}
+ return {w:pool[Math.floor(Math.random()*pool.length)],it,st:Math.max(1,Math.min(5,Math.round(sum/2.5)))}}
 function orders(){const z=S.cur;if(!S.orders[z])S.orders[z]=[];const L=S.orders[z];while(L.length<3)L.push({...newOrder(),isNew:1});return L}
 function wantedSet(){const s=new Set();orders().forEach(o=>o.it.forEach(([c,l])=>s.add(c+l)));return s}
 function have(o){const used=new Set();return o.it.map(([c,l])=>{const i=S.cells.findIndex((x,k)=>x&&!x.g&&!x.b&&!x.res&&x.c===c&&x.l===l&&!used.has(k));if(i>=0)used.add(i);return i})}
@@ -590,9 +592,9 @@ function settings(){snd('btn');const L=[['es','Castellano'],['ca','Català'],['e
  <div class="opt"><span><img src="${A('ic_idioma')}" alt="">${T('Idioma')}</span><div class="seg">${L.map(([k,n])=>`<button data-l="${k}" class="${OPT.lang===k?'on':''}">${n}</button>`).join('')}</div></div>
  <div class="opt"><span><img src="${A('ic_graficos')}" alt="">${T('Gráficos')}</span><div class="seg"><button data-g="alta" class="${OPT.gfx==='alta'?'on':''}">${T('Alta')}</button><button data-g="baja" class="${OPT.gfx==='baja'?'on':''}">${T('Ahorro')}</button></div></div>
  <div class="opt"><span><img src="${A('ic_vibracion')}" alt="">${T('Vibración')}</span><div class="seg"><button data-v="1" class="${OPT.vib?'on':''}">${T('Sí')}</button><button data-v="0" class="${!OPT.vib?'on':''}">${T('No')}</button></div></div>
- <div class="opt"><span>${T('Modo prueba')}</span><div class="seg"><button data-x="1" class="${OPT.test?'on':''}">${T('Sí')}</button><button data-x="0" class="${!OPT.test?'on':''}">${T('No')}</button></div></div>
- <p style="font-size:12px;margin:0 0 8px;color:#8a6a45">${T('Modo prueba')}: ${T('Energía infinita y +50 estrellas para probar las zonas.')}</p>
- <div class="row"><button class="btn blue" data-close>${T('Listo')}</button><button class="btn small red" id="rst">${T('Empezar de cero')}</button></div>`,p=>{
+ ${OPT.dev||OPT.test?`<div class="opt"><span>${T('Modo prueba')}</span><div class="seg"><button data-x="1" class="${OPT.test?'on':''}">${T('Sí')}</button><button data-x="0" class="${!OPT.test?'on':''}">${T('No')}</button></div></div>
+ <p style="font-size:12px;margin:0 0 8px;color:#8a6a45">${T('Modo prueba')}: ${T('Energía infinita y +50 estrellas para probar las zonas.')}</p>`:''}
+ <div class="row"><button class="btn blue" data-close>${T('Listo')}</button><button class="btn small red" id="rst">${T('Empezar de cero')}</button></div><div class="row" style="margin-top:4px"><button class="btn small blue" id="pvp">${T('Privacidad')}</button>${NATIVE?`<button class="btn small blue" id="pva">${T('Anuncios: consentimiento')}</button>`:''}</div>`,p=>{
  const mv=p.querySelector('#o-mv'),sv=p.querySelector('#o-sv');
  mv.oninput=()=>{OPT.mv=+mv.value;p.querySelector('#o-mvv').textContent=OPT.mv+'%';if(MUS){MUS.volume=MVOL();if(OPT.mv>0&&MUS.paused)MUS.play().catch(()=>{})}saveOpt()};
  sv.oninput=()=>{OPT.sv=+sv.value;p.querySelector('#o-svv').textContent=OPT.sv+'%';saveOpt()};sv.onchange=()=>play('fusion');
@@ -601,7 +603,7 @@ function settings(){snd('btn');const L=[['es','Castellano'],['ca','Català'],['e
  p.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{OPT.gfx=b.dataset.g;saveOpt();document.body.classList.toggle('lowfx',OPT.gfx==='baja');settings();if(curScreen==='zone')drawScene()});
  p.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{OPT.vib=+b.dataset.v;saveOpt();buzz(30);settings()});
  p.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const on=+b.dataset.x;if(on&&!OPT.test){S.st+=50;save()}OPT.test=on;saveOpt();refreshAll();settings()});
- p.querySelector('#rst').onclick=()=>popup(`<h2>${T('¿Empezar de cero?')}</h2><p>${T('Se borrará todo tu progreso.')}</p><div class="row"><button class="btn blue" data-close>${T('Cancelar')}</button><button class="btn small red" id="rst2">${T('Borrar')}</button></div>`,q=>q.querySelector('#rst2').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()})})}
+ p.querySelector('#pvp').onclick=()=>window.open('https://github.com/fibla35/villa-olvidada/blob/main/PRIVACY.md','_blank');const pa=p.querySelector('#pva');if(pa)pa.onclick=async()=>{const M=AdM();if(!M)return;try{await M.requestConsentInfo();await (M.showPrivacyOptionsForm?M.showPrivacyOptionsForm():M.showConsentForm())}catch(e){toast(T('No disponible ahora'))}};p.querySelector('#rst').onclick=()=>popup(`<h2>${T('¿Empezar de cero?')}</h2><p>${T('Se borrará todo tu progreso.')}</p><div class="row"><button class="btn blue" data-close>${T('Cancelar')}</button><button class="btn small red" id="rst2">${T('Borrar')}</button></div>`,q=>q.querySelector('#rst2').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()})})}
 function refreshAll(){['#vhud','#zhud','#bhud'].forEach(s=>hud($(s),1));lastOrdersKey='';if(curScreen==='village')renderVillage();if(curScreen==='board'){renderBoard(true);info(sel)}if(curScreen==='zone'){$('#ztitle').textContent=(ZI[S.cur].ev?T('Evento'):T('Capítulo')+' '+(ZI[S.cur].idx+1))+' · '+T(ZI[S.cur].n);renderMarkers()}updTools()}
 // ---------- navigation
 $('#play').onclick=()=>{initAudio();music();snd('btn');S.started=1;save();scr(S.flags.tut?'village':'zone')};
@@ -621,7 +623,8 @@ const PRE=[A('fondo_carga'),A('logo_'+OPT.lang),A('tablero'),`a/z/${S.cur}_a.web
 Object.keys(CH).slice(0,4).forEach(c=>{for(let l=1;l<=6;l++)PRE.push(IMI(c,l))});
 let nl=0;Promise.all(PRE.map(s=>loadImg(s).then(()=>{nl++;$('#lprog').style.width=(nl/PRE.length*100)+'%'}))).then(()=>{$('#lbar').style.display='none';$('#play').style.display='';applyLang()});
 if(S.tasks.date!==today())S.tasks={date:today(),p:[0,0,0,0],claimed:0};
-window.__S=()=>S;
+{let vt=0;$('#ver').onclick=()=>{if(++vt>=7){OPT.dev=1;saveOpt();toast('Modo desarrollador')}}}
+window.__S=()=>S;window.__G={ZI,OPT,DS,orders,enterBoard,showClue,scr,goZone};
 }
 </script>
 </body></html>

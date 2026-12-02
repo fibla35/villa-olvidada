@@ -689,5 +689,8 @@ Anuncio@@Anunci@@Ad
 Ver anuncio@@Veure anunci@@Watch ad
 Pagos seguros con Google Play.@@Pagaments segurs amb Google Play.@@Secure payments with Google Play.
 Gemas gratis@@Gemmes gratis@@Free gems
-quedan hoy@@en queden avui@@left today`;
+quedan hoy@@en queden avui@@left today
+Privacidad@@Privadesa@@Privacy
+Anuncios: consentimiento@@Anuncis: consentiment@@Ad consent
+No disponible ahora@@No disponible ara@@Not available right now`;
 (function(){window.TR={ca:{},en:{}};TRX.split('\n').forEach(l=>{const p=l.split('@@');if(p.length===3){TR.ca[p[0]]=p[1];TR.en[p[0]]=p[2]}})})();
