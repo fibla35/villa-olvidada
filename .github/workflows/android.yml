@@ -33,6 +33,12 @@ jobs:
           printf '\nandroid { lint { checkReleaseBuilds false\n abortOnError false } }\n' >> android/app/build.gradle
           grep -n "versionCode\|versionName" android/app/build.gradle; grep -n "targetSdk\|compileSdk" android/variables.gradle
       - run: npx cap sync android
+      - name: Nombre de la app por idioma
+        run: |
+          R=android/app/src/main/res
+          mkdir -p $R/values-ca $R/values-en
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n<string name="app_name">Vila Oblidada</string>\n<string name="title_activity_main">Vila Oblidada</string>\n</resources>\n' > $R/values-ca/strings.xml
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n<string name="app_name">Forgotten Village</string>\n<string name="title_activity_main">Forgotten Village</string>\n</resources>\n' > $R/values-en/strings.xml
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug bundleRelease --no-daemon
       - name: Firmar AAB (si existe el secreto VO_KEY_PASS)
         if: env.VO_KEY_PASS != ''

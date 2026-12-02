@@ -456,7 +456,7 @@ Fusiona objetos@@Fusiona objectes@@Merge items
 Completa encargos@@Completa encàrrecs@@Complete orders
 Toca generadores@@Toca generadors@@Tap generators
 Repara piezas del pueblo@@Repara peces del poble@@Repair village pieces
-Completa las 3 para abrir el cofre.@@Completa-les totes 3 per obrir el cofre.@@Complete all 3 to open the chest.
+Completa 3 de las 4 para abrir el cofre.@@Completa'n 3 de les 4 per obrir el cofre.@@Complete 3 of the 4 to open the chest.
 Gemas@@Gemmes@@Gems
 Monedas@@Monedes@@Coins
 Oferta de inicio@@Oferta d'inici@@Starter offer

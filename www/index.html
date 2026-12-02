@@ -29,6 +29,15 @@ button{font-family:inherit}
 #title .logo{position:absolute;top:5%;left:5%;width:90%}
 #title .go{position:absolute;bottom:9%;left:50%;transform:translateX(-50%);font-size:24px;padding:10px 46px}
 #title .go:active{transform:translate(-50%,3px)}
+#title .go.pulse{animation-name:pulseC}@keyframes pulseC{50%{transform:translateX(-50%) scale(1.06)}}
+#title::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(transparent,rgba(20,10,4,.55));pointer-events:none}
+#title>*{z-index:2}
+#title .brand{position:absolute;left:0;right:0;bottom:3.5%;text-align:center;color:#fff;font:500 22px "Baloo 2",sans-serif;letter-spacing:.55em;padding-left:.55em;text-transform:lowercase;text-shadow:0 0 12px rgba(255,255,255,.55),0 2px 6px rgba(0,0,0,.55);opacity:0;animation:brandIn 1.2s .2s ease forwards}
+#title .brand::before,#title .brand::after{content:"";display:inline-block;width:28px;height:1px;background:rgba(255,255,255,.8);vertical-align:middle;margin:0 14px 0 0}
+#title .brand::after{margin:0 0 0 4px}
+@keyframes brandIn{from{opacity:0;transform:translateY(6px);letter-spacing:.9em}to{opacity:1;transform:none;letter-spacing:.55em}}
+#title .logo{opacity:0;transition:opacity .6s}#title .logo.in{opacity:1}
+#title.ready .lbar{opacity:0;transition:opacity .4s}
 #title .lbar{position:absolute;bottom:10%;left:15%;right:15%;height:16px;border-radius:9px;background:rgba(58,30,10,.7);border:2px solid #e8b24a;overflow:hidden}
 #title .lbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffe066,#f6a623);transition:width .2s}
 #title .ver{position:absolute;bottom:2%;right:3%;color:#fff;font-size:12px;opacity:.8;text-shadow:0 1px 2px #000;z-index:5;padding:8px;cursor:pointer}
@@ -43,8 +52,8 @@ button{font-family:inherit}
 /* village */
 #village{background:#f3e2bd}
 #village .hud{background:linear-gradient(#7a4520,#5c3216);border-bottom:3px solid #e8b24a;position:relative}
-.vscroll{position:absolute;top:47px;bottom:74px;left:0;right:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y}
-.acts{display:flex;gap:5px;padding:8px 8px 4px;overflow-x:auto;touch-action:pan-x}
+.vscroll{position:absolute;top:52px;bottom:74px;left:0;right:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y}
+.acts{position:sticky;top:0;z-index:3;background:linear-gradient(#5a3418,rgba(90,52,24,.92));display:flex;gap:5px;padding:8px 8px 6px;overflow-x:auto;touch-action:pan-x}
 .acts button{flex:none;border:2px solid var(--wood2);background:#fff7e3;border-radius:12px;padding:3px 10px;font:800 14px "Baloo 2";color:var(--wood);min-height:36px;cursor:pointer}
 .acts button.on{background:var(--sea);border-color:#145a84;color:#fff}
 .acts button.lock{opacity:.5}
@@ -196,7 +205,7 @@ button{font-family:inherit}
 .shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
 .pk{background:#fff;border:3px solid var(--wood2);border-radius:14px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800}
 .pk img{width:64px;height:64px}.pk .q{font-size:17px;color:var(--wood)}
-.pk.wide{grid-column:span 2;flex-direction:row;justify-content:space-between;background:linear-gradient(#fff3d6,#ffe2a6);border-color:#e5a51c}
+.pk.wide{grid-column:span 2;flex-direction:row;gap:8px;justify-content:space-between;background:linear-gradient(#fff3d6,#ffe2a6);border-color:#e5a51c}
 .clues{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0}
 .clue{border:3px solid var(--wood2);border-radius:12px;background:#fff8e6;padding:8px;font-weight:800;font-size:14px;cursor:pointer;min-height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .clue img{width:46px;height:46px}.clue.lock{filter:grayscale(1);opacity:.5}
@@ -210,7 +219,7 @@ body.lowfx .marker,body.lowfx .pulse,body.lowfx .cell .hi,body.lowfx .tool.ready
 </style></head>
 <body>
 <div id="app">
- <div class="screen on" id="title"><img class="logo" id="logo" alt="Villa Olvidada"><div class="lbar" id="lbar"><i id="lprog"></i></div><button class="btn go pulse" id="play" style="display:none"></button><div class="ver" id="ver">v1.1</div></div>
+ <div class="screen on" id="title"><img class="logo" id="logo" alt="Villa Olvidada"><div class="lbar" id="lbar"><i id="lprog"></i></div><div class="brand" id="brand">nekgen</div><button class="btn go pulse" id="play" style="display:none"></button><div class="ver" id="ver">v1.1</div></div>
  <div class="screen" id="village"><div class="hud" id="vhud"></div><div class="vscroll" id="vscroll"></div>
   <div class="bottombar"><button class="bb" id="bShop"><img src="a/ic_tienda.webp" alt=""><span data-t="Tienda"></span></button><button class="bb" id="bDaily"><img src="a/ic_calendario.webp" alt=""><span data-t="Premio diario"></span></button><button class="bb main" id="bPlay"><span data-t="Al tablero"></span></button><button class="bb" id="bTasks"><img src="a/ic_buzon.webp" alt=""><span data-t="Tareas"></span></button><button class="bb" id="bAch"><img src="a/ic_logros.webp" alt=""><span data-t="Logros"></span></button><button class="bb" id="bAlbum"><img src="a/mk_album.webp" alt=""><span data-t="Álbum"></span></button></div></div>
  <div class="screen" id="zone"><canvas id="scene"></canvas><div class="hud" id="zhud"></div><div class="ztitle" id="ztitle"></div><div id="decos"></div><div id="markers"></div><button class="dbtn" id="bDeco"><img src="a/d/banco_mosaico.webp" alt=""><span data-t="Decorar">Decorar</span></button><div class="dtray" id="dtray"></div>
@@ -332,7 +341,7 @@ function renderVillage(){hud($('#vhud'),1);const ci=curIdx();if(actView<0)actVie
  v.querySelectorAll('[data-zone]').forEach(c=>c.onclick=()=>{const z=ZI[c.dataset.zone];if(!z.ev&&z.idx>ci){snd('no');toast(T('Termina el capítulo anterior.'));return}snd('btn');goZone(z.id)});
  $('#bDaily').querySelector('.dot')?.remove();if(dailyAvail()){const d=document.createElement('span');d.className='dot';$('#bDaily').appendChild(d)}
  $('#bTasks').querySelector('.dot')?.remove();if(tasksReady()){const d=document.createElement('span');d.className='dot';$('#bTasks').appendChild(d)}$('#bAch').querySelector('.dot')?.remove();if(achReady()){const d=document.createElement('span');d.className='dot';$('#bAch').appendChild(d)}
- const cur=v.querySelector('.card.cur');if(cur&&!renderVillage._scrolled){renderVillage._scrolled=1;setTimeout(()=>cur.scrollIntoView({block:'center'}),50)}}
+ const cur=v.querySelector('.card.cur');if(cur&&!renderVillage._scrolled){renderVillage._scrolled=1;setTimeout(()=>{const y=cur.offsetTop-v.clientHeight*.45;if(cur.offsetTop+cur.offsetHeight>v.clientHeight)v.scrollTop=Math.max(0,y)},50)}}
 function goZone(id){if(S.cur!==id){S.cur=id;save();restartMusic()}scr('zone')}
 // ================= ZONE =================
 const ZIMG={};let layers=null,layerZone='',anim={};
@@ -536,7 +545,7 @@ function energyShop(){snd('btn');popup(`<h2>${T('Energía')}</h2><img class="big
 const PACKS=[['pack_gemas_1','ge',50,'0,99 €','vo_gemas_50'],['pack_gemas_2','ge',150,'2,99 €','vo_gemas_150'],['pack_gemas_3','ge',400,'6,99 €','vo_gemas_400'],['pack_gemas_4','ge',1000,'14,99 €','vo_gemas_1000']];
 const GPACKS=[['pack_energia_1','en',100,10],['pack_energia_3','en',350,30],['pack_monedas_2','co',300,10],['pack_monedas_3','co',1000,30]];
 function shop(){snd('btn');popup(`<h2>${T('Tienda')}</h2><div class="shop">${S.starter?'':`<div class="pk wide"><img src="${A('pack_inicio')}" alt=""><div style="text-align:left;flex:1"><b>${T('Oferta de inicio')}</b><br>500 💎 · 500 ⚡ · 1000 🪙</div><button class="btn small gold" data-p="start">${price('vo_pack_inicio','1,99 €')}</button></div>`}
- <div class="pk wide"><img src="${A('gemas_1')}" alt=""><div style="text-align:left;flex:1"><b>${T('Gemas gratis')}</b><br>+5 💎 · ${T('quedan hoy')}: ${Math.max(0,adsLeft())}</div><button class="btn small blue" data-p="ad">▶ ${T('Ver anuncio')}</button></div>${PACKS.map((p,i)=>`<div class="pk"><img src="${A(p[0])}" alt=""><span class="q">${p[2]} ${T('Gemas')}</span><button class="btn small" data-p="g${i}">${price(p[4],p[3])}</button></div>`).join('')}
+ <div class="pk wide"><img src="${A('gemas_1')}" alt="" style="width:48px;height:48px;flex:none"><div style="text-align:left;flex:1;min-width:0;line-height:1.15"><b style="font-size:15px">${T('Gemas gratis')} +5</b><br><small style="color:#a0601a">${T('quedan hoy')}: ${Math.max(0,adsLeft())}</small></div><button class="btn small blue" data-p="ad" style="flex:none;font-size:13px;padding:6px 10px">▶ ${T('Ver anuncio')}</button></div>${PACKS.map((p,i)=>`<div class="pk"><img src="${A(p[0])}" alt=""><span class="q">${p[2]} ${T('Gemas')}</span><button class="btn small" data-p="g${i}">${price(p[4],p[3])}</button></div>`).join('')}
  ${GPACKS.map((p,i)=>`<div class="pk"><img src="${A(p[0])}" alt=""><span class="q">${p[2]} ${p[1]==='en'?T('Energía'):T('Monedas')}</span><button class="btn small blue" data-p="c${i}">${p[3]} <img src="${A('ui_gema')}" alt="" style="width:18px;vertical-align:middle"></button></div>`).join('')}</div>
  <p style="font-size:12px;color:#8a6a45">${NATIVE?T('Pagos seguros con Google Play.'):T('Compra de prueba: en la versión de la tienda se pagará con Google Play.')}</p><div class="row"><button class="btn blue" data-close>${T('Listo')}</button></div>`,p=>{
  p.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const k=b.dataset.p;
@@ -580,10 +589,10 @@ function daily(){snd('btn');const can=dailyAvail();const day=can?(S.daily.day+1)
 const tasksReady=()=>{if(S.tasks.date!==today())return false;return !S.tasks.claimed&&TASKS.filter((t,i)=>S.tasks.p[i]>=t[2]).length>=3};
 function tasks(){snd('btn');if(S.tasks.date!==today())S.tasks={date:today(),p:[0,0,0,0],claimed:0};const dn=TASKS.filter((t,i)=>S.tasks.p[i]>=t[2]).length;
  popup(`<h2>${T('Tareas de hoy')}</h2>${TASKS.map((t,i)=>{const v=S.tasks.p[i],ok=v>=t[2];return `<div class="task"><img class="ck" src="${A(ok?'mk_hecho':'mk_estrella')}" alt=""><div style="flex:1">${T(t[1])} <span style="float:right">${v}/${t[2]}</span><div class="pb"><i style="width:${v/t[2]*100}%"></i></div></div></div>`}).join('')}
- <p>${T('Completa las 3 para abrir el cofre.')}</p><img class="big" src="${A('cofre_3')}" alt="" style="width:28%"><div class="rew"><span><img src="${A('ui_gema')}" alt="">+15</span><span><img src="${A('ui_energia')}" alt="">+60</span></div>
+ <p>${T('Completa 3 de las 4 para abrir el cofre.')}</p><img class="big" src="${A('cofre_3')}" alt="" style="width:28%"><div class="rew"><span><img src="${A('ui_gema')}" alt="">+15</span><span><img src="${A('ui_energia')}" alt="">+60</span></div>
  <div class="row">${S.tasks.claimed?'✓':`<button class="btn" id="tc" ${dn>=3?'':'disabled'}>${T('Reclamar')}</button>`}<button class="btn blue" data-close>${T('Listo')}</button></div>`,p=>{
  const tc=p.querySelector('#tc');if(tc)tc.onclick=()=>{if(dn<3)return;S.tasks.claimed=1;S.ge+=15;S.en+=60;snd('chest');save();refreshHud();updTools();closePop();toast('+15 💎  +60 ⚡')}})}
-function settings(){snd('btn');const L=[['es','Castellano'],['ca','Català'],['en','English']];
+function settings(){snd('btn');const L=[['es','Español'],['ca','Català'],['en','English']];
  popup(`<h2>${T('Ajustes')}</h2>
  <div class="opt"><label for="o-mv"><img src="${A('ic_musica')}" alt="">${T('Música')}</label><input type="range" id="o-mv" min="0" max="100" step="5" value="${OPT.mv}"><b id="o-mvv">${OPT.mv}%</b></div>
  <div class="opt"><label for="o-sv"><img src="${A('ic_efectos')}" alt="">${T('Efectos')}</label><input type="range" id="o-sv" min="0" max="100" step="5" value="${OPT.sv}"><b id="o-svv">${OPT.sv}%</b></div>
@@ -620,7 +629,8 @@ addEventListener('resize',()=>{if(curScreen==='zone'){drawScene();renderMarkers(
 document.body.classList.toggle('lowfx',OPT.gfx==='baja');applyLang();
 const PRE=[A('fondo_carga'),A('logo_'+OPT.lang),A('tablero'),`a/z/${S.cur}_a.webp`,`a/z/${S.cur}_d.webp`,A('mapa1a'),A('mapa1d')];
 Object.keys(CH).slice(0,4).forEach(c=>{for(let l=1;l<=6;l++)PRE.push(IMI(c,l))});
-let nl=0;Promise.all(PRE.map(s=>loadImg(s).then(()=>{nl++;$('#lprog').style.width=(nl/PRE.length*100)+'%'}))).then(()=>{$('#lbar').style.display='none';$('#play').style.display='';applyLang()});
+$('#logo').onload=()=>$('#logo').classList.add('in');if($('#logo').complete&&$('#logo').naturalWidth)$('#logo').classList.add('in');
+const T0=Date.now();let nl=0;Promise.all(PRE.map(s=>loadImg(s).then(()=>{nl++;$('#lprog').style.width=(nl/PRE.length*100)+'%'}))).then(()=>setTimeout(()=>{$('#title').classList.add('ready');setTimeout(()=>{$('#lbar').style.display='none';$('#play').style.display='';applyLang()},350)},Math.max(0,1800-(Date.now()-T0))));
 if(S.tasks.date!==today())S.tasks={date:today(),p:[0,0,0,0],claimed:0};
 {let vt=0;$('#ver').onclick=()=>{if(++vt>=7){OPT.dev=1;saveOpt();toast('Modo desarrollador')}}}
 window.__S=()=>S;window.__G={ZI,OPT,DS,orders,enterBoard,showClue,scr,goZone};
