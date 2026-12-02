@@ -21,7 +21,7 @@ jobs:
           java-version: 21
       - run: npm install
       - run: npx cap add android
-      - run: npx @capacitor/assets generate --android --iconBackgroundColor '#1f7fb6' --iconBackgroundColorDark '#1f7fb6' --splashBackgroundColor '#1f7fb6' --splashBackgroundColorDark '#1f7fb6'
+      - run: npx @capacitor/assets generate --android --splashBackgroundColor '#1f7fb6' --splashBackgroundColorDark '#1f7fb6'
       - name: Ajustes Android (orientación, AdMob, versión)
         run: |
           M=android/app/src/main/AndroidManifest.xml
