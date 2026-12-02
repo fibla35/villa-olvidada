@@ -1,6 +1,6 @@
 {
   "name": "villa-olvidada",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Villa Olvidada: juego de fusión y restauración en un pueblo mediterráneo con misterio",
   "dependencies": {
