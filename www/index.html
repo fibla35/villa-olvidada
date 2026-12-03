@@ -111,6 +111,7 @@ button{font-family:inherit}
 .ach .pb{height:8px;background:#e0c79c;border-radius:5px;overflow:hidden;margin:3px 0}.ach .pb i{display:block;height:100%;background:linear-gradient(90deg,#ffd54a,#e8a020)}
 .ach .btn[disabled]{opacity:.45}
 .adsim{position:absolute;inset:0;z-index:99;background:rgba(0,0,0,.85);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:22px}
+.trk{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-height:40vh;overflow-y:auto;margin:6px 0}.trk .ti{position:relative;background:#f3e3c3;border-radius:10px;aspect-ratio:1;display:flex;align-items:center;justify-content:center}.trk img{width:80%;height:80%;object-fit:contain}.trk b{position:absolute;right:3px;bottom:0;font-size:12px;color:#5a3410}
 .zbar{position:absolute;left:8px;right:8px;bottom:80px;z-index:5;background:var(--cream);border:3px solid var(--wood2);border-radius:14px;padding:5px 12px;font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 14px rgba(0,0,0,.3)}
 .zbar .pb{flex:1;height:10px;background:#e7d3ad;border-radius:6px;overflow:hidden}.zbar .pb i{display:block;height:100%;background:linear-gradient(90deg,#7fd34a,#4c9e25);transition:width .6s}
 /* board */
@@ -226,7 +227,7 @@ body.lowfx .marker,body.lowfx .pulse,body.lowfx .cell .hi,body.lowfx .tool.ready
   <div class="zbar"><span id="zbt"></span><div class="pb"><i id="zbp"></i></div><span id="zbn"></span></div>
   <div class="bottombar"><button class="bb" id="zBack"><img src="a/ic_atras.webp" alt=""><span data-t="Pueblo"></span></button><button class="bb main" id="zBoard"><span data-t="Al tablero"></span></button><button class="bb" id="zAlbum"><img src="a/mk_album.webp" alt=""><span data-t="Álbum"></span></button></div></div>
  <div class="screen" id="board"><div class="hud" id="bhud"></div><div class="orders" id="orders"></div>
-  <div class="tools"><button class="tool" id="tStore"><img src="a/cofre_2.webp" alt=""><span id="tStoreN"></span></button><button class="tool" id="tChest"><img src="a/energia_2.webp" alt=""><span id="tChestT"></span></button><button class="tool" id="tTasks"><img src="a/ic_buzon.webp" alt=""><span id="tTasksN"></span></button><div class="sp"></div><button class="tool" id="tShop"><img src="a/ic_tienda.webp" alt=""><span data-t="Tienda"></span></button></div>
+  <div class="tools"><button class="tool" id="tStore"><img src="a/cofre_2.webp" alt=""><span id="tStoreN"></span></button><button class="tool" id="tTrunk" style="display:none"><img src="a/cofre_1.webp" alt=""><span id="tTrunkN"></span></button><button class="tool" id="tChest"><img src="a/energia_2.webp" alt=""><span id="tChestT"></span></button><button class="tool" id="tTasks"><img src="a/ic_buzon.webp" alt=""><span id="tTasksN"></span></button><div class="sp"></div><button class="tool" id="tShop"><img src="a/ic_tienda.webp" alt=""><span data-t="Tienda"></span></button></div>
   <div class="boardwrap"><div class="grid" id="grid"></div></div>
   <div class="infobar"><button class="homebtn" id="toZone" aria-label="Zona"></button><div class="tx" id="info"></div><button class="btn small blue" id="store" style="display:none"></button><button class="btn small gold" id="sell" style="display:none"></button></div></div>
  <div class="dlg" id="dlg"><img class="who" id="dwho" alt=""><div class="box"><div class="nm" id="dnm"></div><div id="dtx"></div><div class="nx" data-t="Toca para seguir"></div></div></div>
@@ -432,13 +433,24 @@ function genOfChain(c){return CH[c].g}
 function ensureGens(){const need=zoneChains().map(genOfChain);
  S.cells.forEach((c,i)=>{if(c&&c.g&&!need.includes(c.g)){S.gens[c.g]=Math.max(S.gens[c.g]||0,c.l);S.cells[i]=null}});
  need.forEach((g,k)=>{if(S.cells.some(c=>c&&c.g===g))return;const lv=S.gens[g]||1;const pref=[52,54,50,56,45][k];const i=S.cells[pref]?nearestEmpty(pref):pref;if(i<0)return;S.cells[i]={g,l:lv,ch:GCH[lv-1],rd:0};if(!S.gens[g])S.gens[g]=1})}
+
+// ---------- baúl de recuerdos: objetos de familias que el capítulo actual no usa
+function trunkSync(){S.trunk=S.trunk||[];const need=zoneChains();let out=0,back=0;
+ S.cells.forEach((c,i)=>{if(c&&!c.g&&!c.b&&!c.res&&c.c&&!need.includes(c.c)){S.trunk.push({c:c.c,l:c.l});S.cells[i]=null;out++}});
+ S.trunk.sort((a,b)=>b.l-a.l);
+ for(let k=0;k<S.trunk.length;k++){const t=S.trunk[k];if(!need.includes(t.c))continue;if(S.cells.filter(x=>!x).length<=12)break;const e=S.cells.findIndex(x=>!x);S.cells[e]={c:t.c,l:t.l};S.trunk.splice(k,1);k--;back++}
+ if(out||back)setTimeout(()=>toast((out?T('Al baúl de recuerdos')+': '+out:'')+(out&&back?' · ':'')+(back?T('Recuperados del baúl')+': '+back:'')),700)}
+function trunk(){snd('btn');S.trunk=S.trunk||[];const g={};S.trunk.forEach(t=>{const k=t.c+'|'+t.l;g[k]=(g[k]||0)+1});const val=S.trunk.reduce((a,t)=>a+t.l*2,0);
+ popup(`<h2>${T('Baúl de recuerdos')}</h2><p>${T('Aquí se guardan los objetos que este capítulo no usa. Vuelven solos al tablero cuando un capítulo los necesite.')}</p>
+ <div class="trk">${Object.entries(g).map(([k,n])=>{const [c,l]=k.split('|');return `<div class="ti"><img src="${IMI(c,+l)}" alt=""><b>${n>1?'×'+n:''}</b></div>`}).join('')||`<p>${T('Vacío')}</p>`}</div>
+ <div class="row">${S.trunk.length?`<button class="btn small gold" id="tsell">${T('Vender todo')} +${val} <img src="${A('ui_moneda')}" alt="" style="width:18px;vertical-align:middle"></button>`:''}<button class="btn blue" data-close>${T('Listo')}</button></div>`,p=>{const b=p.querySelector('#tsell');if(b)b.onclick=()=>{S.co+=val;S.trunk=[];save();refreshHud();updTools();snd('chest');closePop();toast('+'+val+' '+T('monedas'))}})}
 function nearestEmpty(from){let best=-1,bd=1e9;const fx=from%7,fy=Math.floor(from/7);S.cells.forEach((c,i)=>{if(c)return;const d=Math.hypot(i%7-fx,Math.floor(i/7)-fy);if(d<bd){bd=d;best=i}});return best}
 const itemImg=c=>c.g?IMG(c.g,c.l):IMI(c.c,c.l);
 const chainOfGen=g=>Object.keys(CH).find(k=>CH[k].g===g);
 const itemName=c=>c.g?`${T(CH[chainOfGen(c.g)].gn)} (${T('nivel')} ${c.l})`:`${T(CH[c.c].it[c.l-1])} (${T('nivel')} ${c.l})`;
 function genState(c){if(c.ch<=0&&c.rd&&Date.now()>=c.rd){c.ch=GCH[c.l-1];c.rd=0}return c}
 let sel=-1,newCell=-1;const cellKey=[];
-function enterBoard(){ensureGens();hud($('#bhud'),1);$('#toZone').style.backgroundImage=`url(${U(`a/z/${S.cur}_${(S.zr[S.cur]||0)>=8?'td':'ta'}.webp`)})`;lastOrdersKey='';cellKey.length=0;renderBoard(true);info();updTools();save();
+function enterBoard(){ensureGens();trunkSync();hud($('#bhud'),1);$('#toZone').style.backgroundImage=`url(${U(`a/z/${S.cur}_${(S.zr[S.cur]||0)>=8?'td':'ta'}.webp`)})`;lastOrdersKey='';cellKey.length=0;renderBoard(true);info();updTools();save();
  if(!S.flags.tut)setTimeout(tutStep,300)}
 function renderBoard(full){hud($('#bhud'));sizeGrid();const g=$('#grid');if(!g.children.length)for(let i=0;i<63;i++){const d=document.createElement('div');d.className='cell';d.dataset.i=i;g.appendChild(d)}
  const want=wantedSet();const now=Date.now();
@@ -525,7 +537,7 @@ function info(i){const sb=$('#sell'),st=$('#store');const c=i>=0?S.cells[i]:null
 function bubble(i){const c=S.cells[i];popup(`<h2>${T('Burbuja')}</h2><img class="big" src="${itemImg(c)}" alt="" style="width:36%"><p>${T('Ábrela para quedarte una copia de este objeto.')}</p><div class="row"><button class="btn" id="bg">${T('Abrir')}: 5 <img src="${A('ui_gema')}" alt="" style="width:22px;vertical-align:middle"></button><button class="btn blue" id="ba2">${'▶ '+T('Ver anuncio')}</button></div>`,p=>{
  const ok=()=>{if(S.cells[i]===c){delete c.b;snd('bubble');newCell=i;save();renderBoard(true)}closePop()};p.querySelector('#bg').onclick=()=>{if(spendGems(5))ok()};p.querySelector('#ba2').onclick=()=>showAd(ok)})}
 // ---- storage, chest, tools
-function updTools(){$('#tStoreN').textContent=`${S.store.length}/${S.storeMax}`;const left=S.chest-Date.now();const tc=$('#tChest');tc.classList.toggle('ready',left<=0);$('#tChestT').textContent=left<=0?T('Reclamar'):fmt(left);
+function updTools(){$('#tStoreN').textContent=`${S.store.length}/${S.storeMax}`;const tn=(S.trunk||[]).length;$('#tTrunk').style.display=tn?'':'none';$('#tTrunkN').textContent=tn;const left=S.chest-Date.now();const tc=$('#tChest');tc.classList.toggle('ready',left<=0);$('#tChestT').textContent=left<=0?T('Reclamar'):fmt(left);
  if(S.tasks.date!==today())S.tasks={date:today(),p:[0,0,0,0],claimed:0};const dn=TASKS.filter((t,i)=>S.tasks.p[i]>=t[2]).length;$('#tTasksN').textContent=`${dn}/4`;$('#tTasks').classList.toggle('ready',tasksReady())}
 function storage(){snd('btn');popup(`<h2>${T('Almacén')}</h2><p>${T('Toca un objeto para devolverlo al tablero.')}</p><div class="store">${Array.from({length:S.storeMax},(_,k)=>{const c=S.store[k];return `<div class="slot${c?' full':''}" data-k="${k}">${c?`<img src="${itemImg(c)}" alt="">`:''}</div>`}).join('')}</div><div class="row">${S.storeMax<12?`<button class="btn small gold" id="sx">${T('Ampliar')} +2: ${S.storeMax*2} <img src="${A('ui_gema')}" alt="" style="width:20px;vertical-align:middle"></button>`:''}<button class="btn blue" data-close>${T('Listo')}</button></div>`,p=>{
  p.querySelectorAll('.slot.full').forEach(s=>s.onclick=()=>{const k=+s.dataset.k,e=nearestEmpty(31);if(e<0){toast(T('¡Tablero lleno! Junta, vende o guarda objetos'));return}S.cells[e]=S.store.splice(k,1)[0];newCell=e;snd('drop');save();renderBoard(true);updTools();storage()});
@@ -616,7 +628,7 @@ function refreshAll(){['#vhud','#zhud','#bhud'].forEach(s=>hud($(s),1));lastOrde
 // ---------- navigation
 $('#play').onclick=()=>{initAudio();music();snd('btn');S.started=1;save();scr(S.flags.tut?'village':'zone')};
 $('#bPlay').onclick=()=>{snd('btn');if(!ZI[S.cur].ev&&ZI[S.cur].idx>curIdx())S.cur=ZS[curIdx()].id;scr('board')};
-$('#bShop').onclick=shop;$('#bAch').onclick=()=>{achievements();popCb=()=>renderVillage()};$('#bDeco').onclick=openDeco;$('#bDaily').onclick=daily;$('#bTasks').onclick=tasks;$('#bAlbum').onclick=album;$('#zAlbum').onclick=album;
+$('#bShop').onclick=shop;$('#tTrunk').onclick=()=>{trunk();popCb=()=>{renderBoard();updTools()}};$('#bAch').onclick=()=>{achievements();popCb=()=>renderVillage()};$('#bDeco').onclick=openDeco;$('#bDaily').onclick=daily;$('#bTasks').onclick=tasks;$('#bAlbum').onclick=album;$('#zAlbum').onclick=album;
 $('#zBack').onclick=()=>{snd('btn');scr('village')};$('#zBoard').onclick=()=>{snd('btn');hideTut();scr('board')};
 $('#toZone').onclick=()=>{snd('btn');hideTut();sel=-1;scr('zone')};
 $('#tStore').onclick=storage;$('#tChest').onclick=chest;$('#tTasks').onclick=tasks;$('#tShop').onclick=shop;

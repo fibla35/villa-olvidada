@@ -17,4 +17,5 @@
 ## Versiones
 | Versión | Fecha | Novedades |
 | --- | --- | --- |
+| 1.1.1 | 3 dic 2026 | Baúl de recuerdos: los objetos de familias que el capítulo no usa se guardan solos y vuelven cuando hacen falta (se pueden vender). Fusión: solo se juntan los 2 objetos que arrastras. |
 | 1.1.0 | 2 dic 2026 | Primera versión para Google Play: 74 capítulos, 8 eventos, decoraciones, logros, compras y anuncios, 3 idiomas, nuevo icono y pantalla de carga nekgen. |
