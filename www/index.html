@@ -247,7 +247,7 @@ const LVLXP=[0];for(let i=1;i<200;i++)LVLXP.push(LVLXP[i-1]+8+i*6);
 const U=s=>(window.PK&&PK[s])||s;const A=n=>'a/'+n+'.webp',IMI=(c,l)=>U(`a/i/${c}_${l}.webp`),IMG=(g,l)=>U(`a/g/${g}_${l}.webp`),IMP=(w,e)=>U(`a/p/${w}_${e}.webp`),DI=n=>U(`a/d/${n}.webp`);
 // ---------- options & language
 const OPT={mv:70,sv:80,vib:1,gfx:'alta',song:'auto',lang:'',test:0};
-try{Object.assign(OPT,JSON.parse(localStorage.getItem('vo-opt')||'{}'))}catch(e){}
+try{const so=localStorage.getItem('vo-opt');if(!so||!JSON.parse(so).gfx){const m=navigator.deviceMemory||8,c=navigator.hardwareConcurrency||8;if(m<=3||c<=4)OPT.gfx='baja'}Object.assign(OPT,JSON.parse(so||'{}'))}catch(e){}
 if(!OPT.lang){const n=(navigator.language||'es').toLowerCase();OPT.lang=n.startsWith('ca')?'ca':n.startsWith('es')?'es':'en'}
 const saveOpt=()=>{try{localStorage.setItem('vo-opt',JSON.stringify(OPT))}catch(e){}};
 const T=(s,...a)=>{let r=OPT.lang==='es'?s:((TR[OPT.lang]||{})[s]||s);a.forEach((v,i)=>r=r.replace('%'+(i+1),v));return r};
@@ -279,7 +279,7 @@ function startTrack(){const pl=playlist();const a=new Audio('s/musica_'+pl[plI%p
  if(document.hidden||OPT.mv<=0)return;a.play().then(()=>fadeTo(a,MVOL(),3000)).catch(()=>{})}
 function music(){if(MUS)return;startTrack()}
 function restartMusic(){plI=0;if(MUS){const o=MUS;o._x=1;fadeTo(o,0,1200,()=>o.pause());MUS=null}if(AC)startTrack()}
-document.addEventListener('visibilitychange',()=>{if(!MUS)return;if(document.hidden)MUS.pause();else if(OPT.mv>0){MUS.play().catch(()=>{});fadeTo(MUS,MVOL(),800)}});
+document.addEventListener('visibilitychange',()=>{try{if(AC)document.hidden?AC.suspend():AC.resume()}catch(e){}if(!MUS)return;if(document.hidden)MUS.pause();else if(OPT.mv>0){MUS.play().catch(()=>{});fadeTo(MUS,MVOL(),800)}});
 const buzz=ms=>{if(!OPT.vib)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 document.addEventListener('pointerdown',()=>{initAudio();if(AC&&AC.state==='suspended')AC.resume()},{passive:true});
 // ---------- helpers
