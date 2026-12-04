@@ -17,6 +17,7 @@
 ## Versiones
 | Versión | Fecha | Novedades |
 | --- | --- | --- |
+| 1.1.3 | 4 dic 2026 | Salir del juego: botón en la pantalla de inicio y en Ajustes, con confirmación. El botón atrás de Android cierra ventanas, vuelve al pueblo o pregunta si quieres salir. Se guarda la partida al salir o al pasar a segundo plano, y la música se reanuda bien al volver. |
 | 1.1.2 | 4 dic 2026 | Optimización: gráficos en modo bajo automáticamente en móviles modestos; el sonido se pausa del todo cuando la app pasa a segundo plano (ahorra batería). |
 | 1.1.1 | 3 dic 2026 | Baúl de recuerdos: los objetos de familias que el capítulo no usa se guardan solos y vuelven cuando hacen falta (se pueden vender). Fusión: solo se juntan los 2 objetos que arrastras. |
 | 1.1.0 | 2 dic 2026 | Primera versión para Google Play: 74 capítulos, 8 eventos, decoraciones, logros, compras y anuncios, 3 idiomas, nuevo icono y pantalla de carga nekgen. |

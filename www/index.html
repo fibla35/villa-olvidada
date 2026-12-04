@@ -110,6 +110,7 @@ button{font-family:inherit}
 .ach>img{width:36px;height:36px}.ach .ai{flex:1;min-width:0}.ach b{font-size:13px;display:block}.ach small{font-size:11px;color:#8a6a45}
 .ach .pb{height:8px;background:#e0c79c;border-radius:5px;overflow:hidden;margin:3px 0}.ach .pb i{display:block;height:100%;background:linear-gradient(90deg,#ffd54a,#e8a020)}
 .ach .btn[disabled]{opacity:.45}
+.exitb{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:6;background:rgba(40,20,8,.55);color:#fff;border:2px solid rgba(255,255,255,.6);border-radius:14px;padding:4px 14px;font:700 15px 'Baloo 2'}
 .adsim{position:absolute;inset:0;z-index:99;background:rgba(0,0,0,.85);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:22px}
 .trk{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-height:40vh;overflow-y:auto;margin:6px 0}.trk .ti{position:relative;background:#f3e3c3;border-radius:10px;aspect-ratio:1;display:flex;align-items:center;justify-content:center}.trk img{width:80%;height:80%;object-fit:contain}.trk b{position:absolute;right:3px;bottom:0;font-size:12px;color:#5a3410}
 .zbar{position:absolute;left:8px;right:8px;bottom:80px;z-index:5;background:var(--cream);border:3px solid var(--wood2);border-radius:14px;padding:5px 12px;font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 14px rgba(0,0,0,.3)}
@@ -220,7 +221,7 @@ body.lowfx .marker,body.lowfx .pulse,body.lowfx .cell .hi,body.lowfx .tool.ready
 </style></head>
 <body>
 <div id="app">
- <div class="screen on" id="title"><img class="logo" id="logo" alt="Villa Olvidada"><div class="lbar" id="lbar"><i id="lprog"></i></div><div class="brand" id="brand">nekgen</div><button class="btn go pulse" id="play" style="display:none"></button><div class="ver" id="ver">v1.1</div></div>
+ <div class="screen on" id="title"><img class="logo" id="logo" alt="Villa Olvidada"><div class="lbar" id="lbar"><i id="lprog"></i></div><div class="brand" id="brand">nekgen</div><button class="exitb" id="exitT" style="display:none" data-t="Salir">Salir</button><button class="btn go pulse" id="play" style="display:none"></button><div class="ver" id="ver">v1.1</div></div>
  <div class="screen" id="village"><div class="hud" id="vhud"></div><div class="vscroll" id="vscroll"></div>
   <div class="bottombar"><button class="bb" id="bShop"><img src="a/ic_tienda.webp" alt=""><span data-t="Tienda"></span></button><button class="bb" id="bDaily"><img src="a/ic_calendario.webp" alt=""><span data-t="Premio diario"></span></button><button class="bb main" id="bPlay"><span data-t="Al tablero"></span></button><button class="bb" id="bTasks"><img src="a/ic_buzon.webp" alt=""><span data-t="Tareas"></span></button><button class="bb" id="bAch"><img src="a/ic_logros.webp" alt=""><span data-t="Logros"></span></button><button class="bb" id="bAlbum"><img src="a/mk_album.webp" alt=""><span data-t="Álbum"></span></button></div></div>
  <div class="screen" id="zone"><canvas id="scene"></canvas><div class="hud" id="zhud"></div><div class="ztitle" id="ztitle"></div><div id="decos"></div><div id="markers"></div><button class="dbtn" id="bDeco"><img src="a/d/banco_mosaico.webp" alt=""><span data-t="Decorar">Decorar</span></button><div class="dtray" id="dtray"></div>
@@ -277,7 +278,7 @@ function startTrack(){const pl=playlist();const a=new Audio('s/musica_'+pl[plI%p
  a.addEventListener('timeupdate',()=>{if(a===MUS&&a.duration&&a.duration-a.currentTime<3.5&&!a._x){a._x=1;if(FORCE){FORCE=null;plI=0}else plI++;fadeTo(a,0,3000,()=>a.pause());startTrack()}});
  a.addEventListener('ended',()=>{if(a===MUS){plI++;startTrack()}});
  if(document.hidden||OPT.mv<=0)return;a.play().then(()=>fadeTo(a,MVOL(),3000)).catch(()=>{})}
-function music(){if(MUS)return;startTrack()}
+function music(){try{AC&&AC.state==='suspended'&&AC.resume()}catch(e){}if(MUS){if(MUS.paused&&OPT.mv>0){MUS.play().catch(()=>{});fadeTo(MUS,MVOL(),800)}return}startTrack()}
 function restartMusic(){plI=0;if(MUS){const o=MUS;o._x=1;fadeTo(o,0,1200,()=>o.pause());MUS=null}if(AC)startTrack()}
 document.addEventListener('visibilitychange',()=>{try{if(AC)document.hidden?AC.suspend():AC.resume()}catch(e){}if(!MUS)return;if(document.hidden)MUS.pause();else if(OPT.mv>0){MUS.play().catch(()=>{});fadeTo(MUS,MVOL(),800)}});
 const buzz=ms=>{if(!OPT.vib)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
@@ -592,6 +593,18 @@ async function showAd(cb){if(adsLeft()<=0){toast(T('Has visto todos los anuncios
  const o=document.createElement('div');o.className='adsim';o.innerHTML=`<div>${T('Anuncio')}<br><small>${T('(demostración web)')}</small></div>`;$('#app').appendChild(o);setTimeout(()=>{o.remove();done()},1800)}
 function setMusicPaused(p){try{if(typeof MUS!=='undefined'&&MUS){p?MUS.pause():MUS.play()}}catch(e){}}
 setTimeout(adsInit,1500);
+
+// ---------- salir del juego y botón atrás de Android
+function askExit(){snd('btn');popup(`<h2>${T('¿Salir del juego?')}</h2><p>${T('Tu progreso se guarda automáticamente.')}</p><div class="row"><button class="btn red" id="exY">${T('Salir')}</button><button class="btn blue" data-close>${T('Seguir jugando')}</button></div>`,p=>p.querySelector('#exY').onclick=exitGame)}
+function exitGame(){saveNow();saveOpt();try{if(MUS)MUS.pause()}catch(e){}try{AC&&AC.suspend()}catch(e){}const Ap=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;closePop();if(NATIVE&&Ap)Ap.exitApp();else scr('title')}
+function onBack(){if(decoMode){const ok=document.querySelector('.dtray [data-a=ok]');if(ok)ok.click();return}
+ if($('#pop.on')){const c=$('#panel [data-close]');if(c)c.click();else closePop();return}
+ if($('#dlg.on')){$('#dlg').click();return}
+ if(curScreen==='board'){$('#toZone').click();return}
+ if(curScreen==='zone'){$('#zBack').click();return}
+ askExit()}
+(()=>{const Ap=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(!NATIVE||!Ap)return;$('#exitT').style.display='';$('#exitT').onclick=askExit;
+ try{Ap.addListener('backButton',onBack);Ap.addListener('appStateChange',st=>{if(!st.isActive){saveNow();saveOpt()}})}catch(e){}})();
 const DAILY=[['ui_energia','en',50],['ui_moneda','co',100],['ui_gema','ge',5],['ui_energia','en',100],['ui_moneda','co',250],['ui_gema','ge',10],['cofre_3','ge',30]];
 const dailyAvail=()=>S.daily.last!==today();
 function daily(){snd('btn');const can=dailyAvail();const day=can?(S.daily.day+1)%7:S.daily.day;
@@ -614,7 +627,7 @@ function settings(){snd('btn');const L=[['es','Español'],['ca','Català'],['en'
  <div class="opt"><span><img src="${A('ic_vibracion')}" alt="">${T('Vibración')}</span><div class="seg"><button data-v="1" class="${OPT.vib?'on':''}">${T('Sí')}</button><button data-v="0" class="${!OPT.vib?'on':''}">${T('No')}</button></div></div>
  ${OPT.dev||OPT.test?`<div class="opt"><span>${T('Modo prueba')}</span><div class="seg"><button data-x="1" class="${OPT.test?'on':''}">${T('Sí')}</button><button data-x="0" class="${!OPT.test?'on':''}">${T('No')}</button></div></div>
  <p style="font-size:12px;margin:0 0 8px;color:#8a6a45">${T('Modo prueba')}: ${T('Energía infinita y +50 estrellas para probar las zonas.')}</p>`:''}
- <div class="row"><button class="btn blue" data-close>${T('Listo')}</button><button class="btn small red" id="rst">${T('Empezar de cero')}</button></div><div class="row" style="margin-top:4px"><button class="btn small blue" id="pvp">${T('Privacidad')}</button>${NATIVE?`<button class="btn small blue" id="pva">${T('Anuncios: consentimiento')}</button>`:''}</div>`,p=>{
+ <div class="row"><button class="btn blue" data-close>${T('Listo')}</button><button class="btn small red" id="rst">${T('Empezar de cero')}</button></div><div class="row" style="margin-top:4px"><button class="btn small blue" id="pvp">${T('Privacidad')}</button><button class="btn small red" id="exb">${T('Salir del juego')}</button>${NATIVE?`<button class="btn small blue" id="pva">${T('Anuncios: consentimiento')}</button>`:''}</div>`,p=>{
  const mv=p.querySelector('#o-mv'),sv=p.querySelector('#o-sv');
  mv.oninput=()=>{OPT.mv=+mv.value;p.querySelector('#o-mvv').textContent=OPT.mv+'%';if(MUS){MUS.volume=MVOL();if(OPT.mv>0&&MUS.paused)MUS.play().catch(()=>{})}saveOpt()};
  sv.oninput=()=>{OPT.sv=+sv.value;p.querySelector('#o-svv').textContent=OPT.sv+'%';saveOpt()};sv.onchange=()=>play('fusion');
@@ -623,7 +636,7 @@ function settings(){snd('btn');const L=[['es','Español'],['ca','Català'],['en'
  p.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{OPT.gfx=b.dataset.g;saveOpt();document.body.classList.toggle('lowfx',OPT.gfx==='baja');settings();if(curScreen==='zone')drawScene()});
  p.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{OPT.vib=+b.dataset.v;saveOpt();buzz(30);settings()});
  p.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const on=+b.dataset.x;if(on&&!OPT.test){S.st+=50;save()}OPT.test=on;saveOpt();refreshAll();settings()});
- p.querySelector('#pvp').onclick=()=>window.open('https://github.com/fibla35/villa-olvidada/blob/main/PRIVACY.md','_blank');const pa=p.querySelector('#pva');if(pa)pa.onclick=async()=>{const M=AdM();if(!M)return;try{await M.requestConsentInfo();await (M.showPrivacyOptionsForm?M.showPrivacyOptionsForm():M.showConsentForm())}catch(e){toast(T('No disponible ahora'))}};p.querySelector('#rst').onclick=()=>popup(`<h2>${T('¿Empezar de cero?')}</h2><p>${T('Se borrará todo tu progreso.')}</p><div class="row"><button class="btn blue" data-close>${T('Cancelar')}</button><button class="btn small red" id="rst2">${T('Borrar')}</button></div>`,q=>q.querySelector('#rst2').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()})})}
+ p.querySelector('#exb').onclick=()=>{closePop();setTimeout(askExit,150)};p.querySelector('#pvp').onclick=()=>window.open('https://github.com/fibla35/villa-olvidada/blob/main/PRIVACY.md','_blank');const pa=p.querySelector('#pva');if(pa)pa.onclick=async()=>{const M=AdM();if(!M)return;try{await M.requestConsentInfo();await (M.showPrivacyOptionsForm?M.showPrivacyOptionsForm():M.showConsentForm())}catch(e){toast(T('No disponible ahora'))}};p.querySelector('#rst').onclick=()=>popup(`<h2>${T('¿Empezar de cero?')}</h2><p>${T('Se borrará todo tu progreso.')}</p><div class="row"><button class="btn blue" data-close>${T('Cancelar')}</button><button class="btn small red" id="rst2">${T('Borrar')}</button></div>`,q=>q.querySelector('#rst2').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()})})}
 function refreshAll(){['#vhud','#zhud','#bhud'].forEach(s=>hud($(s),1));lastOrdersKey='';if(curScreen==='village')renderVillage();if(curScreen==='board'){renderBoard(true);info(sel)}if(curScreen==='zone'){$('#ztitle').textContent=(ZI[S.cur].ev?T('Evento'):T('Capítulo')+' '+(ZI[S.cur].idx+1))+' · '+T(ZI[S.cur].n);renderMarkers()}updTools()}
 // ---------- navigation
 $('#play').onclick=()=>{initAudio();music();snd('btn');S.started=1;save();scr(S.flags.tut?'village':'zone')};
@@ -645,7 +658,7 @@ $('#logo').onload=()=>$('#logo').classList.add('in');if($('#logo').complete&&$('
 const T0=Date.now();let nl=0;Promise.all(PRE.map(s=>loadImg(s).then(()=>{nl++;$('#lprog').style.width=(nl/PRE.length*100)+'%'}))).then(()=>setTimeout(()=>{$('#title').classList.add('ready');setTimeout(()=>{$('#lbar').style.display='none';$('#play').style.display='';applyLang()},350)},Math.max(0,1800-(Date.now()-T0))));
 if(S.tasks.date!==today())S.tasks={date:today(),p:[0,0,0,0],claimed:0};
 {let vt=0;$('#ver').onclick=()=>{if(++vt>=7){OPT.dev=1;saveOpt();toast('Modo desarrollador')}}}
-window.__S=()=>S;window.__G={ZI,OPT,DS,orders,enterBoard,showClue,scr,goZone};
+window.__S=()=>S;window.__G={ZI,OPT,DS,orders,enterBoard,showClue,scr,goZone,mus:()=>!!(MUS&&!MUS.paused)};
 }
 </script>
 </body></html>

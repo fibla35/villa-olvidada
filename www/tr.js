@@ -698,5 +698,10 @@ Recuperados del baúl@@Recuperats del bagul@@Back from the chest
 Baúl de recuerdos@@Bagul de records@@Memory chest
 Aquí se guardan los objetos que este capítulo no usa. Vuelven solos al tablero cuando un capítulo los necesite.@@Aquí es guarden els objectes que aquest capítol no fa servir. Tornen sols al tauler quan un capítol els necessiti.@@Items this chapter doesn't use are kept here. They come back to the board by themselves when a chapter needs them.
 Vender todo@@Vendre-ho tot@@Sell all
-monedas@@monedes@@coins`;
+monedas@@monedes@@coins
+Salir del juego@@Sortir del joc@@Exit game
+Salir@@Sortir@@Exit
+¿Salir del juego?@@Vols sortir del joc?@@Exit the game?
+Tu progreso se guarda automáticamente.@@El teu progrés es desa automàticament.@@Your progress is saved automatically.
+Seguir jugando@@Continuar jugant@@Keep playing`;
 (function(){window.TR={ca:{},en:{}};TRX.split('\n').forEach(l=>{const p=l.split('@@');if(p.length===3){TR.ca[p[0]]=p[1];TR.en[p[0]]=p[2]}})})();
