@@ -247,7 +247,7 @@ const D=window.DATA,CH=D.chains,ZS=D.zones,EVS=D.events;
 const ZI={};ZS.forEach((z,i)=>{z.idx=i;z.ev=0;ZI[z.id]=z});EVS.forEach(z=>{z.ev=1;ZI[z.id]=z});
 const PEOPLE={laia:'Laia',rosa:'Àvia Rosa',tofol:'Tòfol',montse:'Montse',forastero:'Marc',pere:'Pere',elena:'Elena',elena2:'Elena',quim:'Quim',marina:'Marina',jordi:'Jordi',pep:'Pep',nuria:'Núria',mossen:'Mossèn Joan',valls:'Senyor Valls'};
 const ACTPEOPLE=[['rosa','tofol','montse'],['rosa','tofol','montse','quim','marina'],['rosa','tofol','montse','quim','marina','jordi','pep','nuria','mossen'],['rosa','tofol','montse','marina','jordi','pep','nuria','mossen','forastero'],['rosa','tofol','montse','quim','marina','jordi','pep','nuria','mossen','forastero']];
-const GUP=[400,1200,3000,7000];const GCH=[20,24,28,32,36],GCD=[60,50,40,30,20],GDROP=[[1],[.9,.1],[.75,.25],[.6,.3,.1],[.5,.35,.15]];
+const GUP=[400,1200,3000,7000],GUPG=[15,40,90,200];const GCH=[20,24,28,32,36],GCD=[60,50,40,30,20],GDROP=[[1],[.9,.1],[.75,.25],[.6,.3,.1],[.5,.35,.15]];
 const LVLXP=[0];for(let i=1;i<200;i++)LVLXP.push(LVLXP[i-1]+8+i*6);
 const U=s=>(window.PK&&PK[s])||s;const A=n=>'a/'+n+'.webp',IMI=(c,l)=>U(`a/i/${c}_${l}.webp`),IMG=(g,l)=>U(`a/g/${g}_${l}.webp`),IMP=(w,e)=>U(`a/p/${w}_${e}.webp`),DI=n=>U(`a/d/${n}.webp`);
 // ---------- options & language
@@ -332,9 +332,10 @@ let actView=-1;
 function zoneDone(z){return (S.zr[z.id]||0)>=8}
 function curIdx(){let i=0;while(i<ZS.length&&zoneDone(ZS[i]))i++;return Math.min(i,ZS.length-1)}
 function actOf(i){return D.acts.findIndex(a=>i>=a[1]&&i<a[2])}
+function evYearReset(){const y=new Date().getFullYear();S.evY=S.evY||{};activeEvents().forEach(e=>{if((S.zr[e.id]||0)>=8&&!S.evY[e.id])S.evY[e.id]=y;if(S.evY[e.id]&&S.evY[e.id]<y&&(S.zr[e.id]||0)>=8){S.zr[e.id]=0;delete S.orders[e.id];S.ordersDone[e.id]=0}})}
 function activeEvents(){const d=new Date(),m=d.getMonth()+1,day=d.getDate(),v=m*100+day;return EVS.filter(e=>{const a=e.from[0]*100+e.from[1],b=e.to[0]*100+e.to[1];return OPT.test||(a<=b?v>=a&&v<=b:(v>=a||v<=b))})}
 function evDaysLeft(e){const d=new Date();let end=new Date(d.getFullYear(),e.to[0]-1,e.to[1],23,59);if(end<d)end=new Date(d.getFullYear()+1,e.to[0]-1,e.to[1],23,59);return Math.max(0,Math.ceil((end-d)/864e5))}
-function renderVillage(){hud($('#vhud'),1);const ci=curIdx();if(actView<0)actView=actOf(ci);
+function renderVillage(){evYearReset();if(S.flags.tut&&!S.flags.np&&(S.zr.casa||0)>=8){S.flags.np=1;save();setTimeout(notifPerm,1500)}hud($('#vhud'),1);const ci=curIdx();if(actView<0)actView=actOf(ci);
  const a=D.acts[actView];const zs=ZS.slice(a[1],a[2]);const done=zs.reduce((s,z)=>s+Math.min(8,S.zr[z.id]||0),0),tot=zs.length*8,p=done/tot;
  const mapImg=actView===0?`<img src="${A('mapa1a')}" alt=""><img src="${A('mapa1d')}" alt="" style="opacity:${p}">`:`<img src="${A('mapa'+(actView+1))}" alt="" style="filter:grayscale(${1-p}) brightness(${.75+.25*p})">`;
  const evs=activeEvents();
@@ -399,7 +400,7 @@ function achievements(){snd('btn');S.ach=S.ach||{};
   return `<div class="ach"><img src="${A('ic_logros')}" alt=""><div class="ai"><b>${esc(T(a[1]))} ${'★'.repeat(t)}${'☆'.repeat(5-t)}</b><div class="pb"><i style="width:${t>=5?100:Math.min(100,v/goal*100)}%"></i></div><small>${t>=5?T('¡Completado!'):Math.min(v,goal)+' / '+goal}</small></div>${t<5?`<button class="btn small ${ok?'gold':'blue'}" data-a="${a[0]}" ${ok?'':'disabled'}>+${ACHR[t]} <img src="${A('ui_gema')}" alt="" style="width:16px;vertical-align:middle"></button>`:''}</div>`}).join('')}</div><div class="row"><button class="btn blue" data-close>${T('Listo')}</button></div>`,p=>{
   p.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const k=b.dataset.a,t=S.ach[k]||0,a=ACH.find(x=>x[0]===k);if(t>=5||achVal(k)<a[2][t])return;S.ge+=ACHR[t];S.ach[k]=t+1;save();refreshHud();snd('chest');sparks(ctr(b).x,ctr(b).y,18);achievements()})})}
 function repName(z,i){return z.rn&&z.rn[i]?T(z.rn[i]):T('Reparación')+' '+(i+1)}
-function pieceCost(z,i){const base=[1,1,2,2,2,3,3,3][i];return z.ev?base:base+Math.floor(z.idx/18)}
+function pieceCost(z,i){const base=[1,1,2,2,2,3,3,3][i];return z.ev?base:base+Math.floor(z.idx/24)}
 let zbusy=false;
 async function openZone(){const z=ZI[S.cur];hud($('#zhud'),1);$('#ztitle').textContent=(z.ev?T('Evento'):T('Capítulo')+' '+(z.idx+1))+' · '+T(z.n);$('#markers').innerHTML='';
  await prepZone(z);drawScene();renderMarkers();
@@ -422,7 +423,7 @@ function restore(i){const z=ZI[S.cur],cost=pieceCost(z,i);
    setTimeout(()=>{zbusy=false;if(i+1>=8)zoneComplete(z);else renderMarkers()},900)}};requestAnimationFrame(st)},650)}
 function zoneComplete(z){anim.full=0;const t0=performance.now();snd('bell');setTimeout(()=>snd('lvl'),900);FORCE='fiesta';restartMusic();
  const st=()=>{const k=Math.min(1,(performance.now()-t0)/1600);anim.full=k;drawScene();if(k<1)requestAnimationFrame(st);else{delete anim.full;
-  const gems=z.ev?20:10,coins=z.ev?200:100;S.ge+=gems;S.co+=coins;save();refreshHud();const nd=giveDeco();const clue=CLUES.find(c=>c.z===z.id);
+  if(z.ev){S.evY=S.evY||{};S.evY[z.id]=new Date().getFullYear()}const gems=z.ev?20:10,coins=z.ev?200:100;S.ge+=gems;S.co+=coins;save();refreshHud();const nd=giveDeco();const clue=CLUES.find(c=>c.z===z.id);
   popup(`<h2>${T('¡Capítulo completado!')}</h2><div class="ba" id="ba" style="aspect-ratio:${z.w}/${z.h}"><img src="a/z/${z.id}_d.webp" alt=""><img class="top" src="a/z/${z.id}_a.webp" alt=""><div class="ln"></div></div><p>${T('Arrastra para ver el antes y el después.')}</p><div class="rew"><span><img src="${A('ui_gema')}" alt="">+${gems}</span><span><img src="${A('ui_moneda')}" alt="">+${coins}</span>${nd?`<span><img src="${DI(nd[0])}" alt="">${esc(T(nd[1]))}</span>`:''}</div>${nd?`<p style="font-size:13px">${T('¡Nuevo adorno! Úsalo con el botón Decorar.')}</p>`:''}<div class="row"><button class="btn" data-close>${T('Seguir')}</button></div>`,p=>{
    const ba=p.querySelector('#ba'),top=ba.querySelector('.top'),ln=ba.querySelector('.ln');const mv=e=>{const r=ba.getBoundingClientRect();const x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));top.style.clipPath=`inset(0 ${100-x*100}% 0 0)`;ln.style.left=x*100+'%'};
    ba.onpointerdown=e=>{ba.setPointerCapture(e.pointerId);mv(e);ba.onpointermove=mv};ba.onpointerup=()=>ba.onpointermove=null});
@@ -442,7 +443,7 @@ function ensureGens(){const need=zoneChains().map(genOfChain);
 // ---------- baúl de recuerdos: objetos de familias que el capítulo actual no usa
 function trunkSync(){S.trunk=S.trunk||[];const need=zoneChains();let out=0,back=0;
  S.cells.forEach((c,i)=>{if(c&&!c.g&&!c.b&&!c.res&&c.c&&!need.includes(c.c)){S.trunk.push({c:c.c,l:c.l});S.cells[i]=null;out++}});
- S.trunk.sort((a,b)=>b.l-a.l);
+ S.trunk.sort((a,b)=>b.l-a.l);if(S.trunk.length>40){const ex=S.trunk.splice(40);const v=ex.reduce((a,t)=>a+t.l*2,0);S.co+=v;setTimeout(()=>toast(T('Baúl lleno: vendidos')+' '+ex.length+' · +'+v+' '+T('monedas')),1500)}
  for(let k=0;k<S.trunk.length;k++){const t=S.trunk[k];if(!need.includes(t.c))continue;if(S.cells.filter(x=>!x).length<=12)break;const e=S.cells.findIndex(x=>!x);S.cells[e]={c:t.c,l:t.l};S.trunk.splice(k,1);k--;back++}
  if(out||back)setTimeout(()=>toast((out?T('Al baúl de recuerdos')+': '+out:'')+(out&&back?' · ':'')+(back?T('Recuperados del baúl')+': '+back:'')),700)}
 function trunk(){snd('btn');S.trunk=S.trunk||[];const g={};S.trunk.forEach(t=>{const k=t.c+'|'+t.l;g[k]=(g[k]||0)+1});const val=S.trunk.reduce((a,t)=>a+t.l*2,0);
@@ -535,8 +536,8 @@ G.addEventListener('pointercancel',()=>{if(drag&&drag.el)drag.el.remove();drag=n
 function select(i){sel=i;renderBoard();info(i)}
 function info(i){const sb=$('#sell'),st=$('#store');const c=i>=0?S.cells[i]:null;sb.style.display=st.style.display='none';
  if(!c||c.res){$('#info').innerHTML=`<b>${T(ZI[S.cur].n)}</b>${T('Juntando dos objetos iguales consigues el siguiente.')}`;return}
- if(c.g){$('#info').innerHTML=`<b>${esc(itemName(c))}</b>${c.l<5?T('Tócalo para sacar objetos. Mejóralo: más cargas y mejores objetos.'):T('¡Generador al máximo!')}`;
-  if(c.l<5){const cost=GUP[c.l-1];sb.style.display='';sb.innerHTML=`⬆ ${cost} <img src="${A('ui_moneda')}" alt="" style="width:16px;vertical-align:middle">`;sb.onclick=()=>{if(S.co<cost){toast(T('Te faltan monedas'));snd('no');return}S.co-=cost;c.l++;c.ch=GCH[c.l-1];c.rd=0;S.gens[c.g]=c.l;mergeFx(i,c.l+3);snd('lvl');toast(T(CH[chainOfGen(c.g)].gn)+' '+T('mejorada a nivel')+' '+c.l);save();refreshHud();renderBoard();info(i)}}
+ if(c.g){$('#info').innerHTML=`<b>${esc(itemName(c))}</b>${c.l<5?T('Mejóralo: más y mejores objetos.'):T('¡Generador al máximo!')}`;
+  if(c.l<5){const cost=GUP[c.l-1];sb.style.display='';sb.innerHTML=`⬆ ${cost} <img src="${A('ui_moneda')}" alt="" style="width:16px;vertical-align:middle">`;const up=()=>{c.l++;c.ch=GCH[c.l-1];c.rd=0;S.gens[c.g]=c.l;mergeFx(i,c.l+3);snd('lvl');toast(T(CH[chainOfGen(c.g)].gn)+' '+T('mejorada a nivel')+' '+c.l);save();refreshHud();renderBoard();info(i)};sb.onclick=()=>{if(S.co<cost){toast(T('Te faltan monedas'));snd('no');return}S.co-=cost;up()};const gc=GUPG[c.l-1];st.style.display='';st.innerHTML=`⬆ ${gc} <img src="${A('ui_gema')}" alt="" style="width:16px;vertical-align:middle">`;st.onclick=()=>{if(spendGems(gc))up()}}
   return}
  $('#info').innerHTML=`<b>${esc(itemName(c))}</b>${c.l<10?T('Junta dos para conseguir:')+' '+esc(T(CH[c.c].it[c.l])):T('¡Nivel máximo!')}`;
  sb.style.display='';sb.textContent=T('Vender')+' +'+c.l*2;sb.onclick=()=>{snd('btn');S.co+=c.l*2;S.cells[i]=null;sel=-1;save();refreshHud();renderBoard();info(-1);toast(T('Vendido'))};
@@ -600,6 +601,15 @@ async function showAd(cb){if(adsLeft()<=0){toast(T('Has visto todos los anuncios
 function setMusicPaused(p){try{if(typeof MUS!=='undefined'&&MUS){p?MUS.pause():MUS.play()}}catch(e){}}
 setTimeout(adsInit,1500);
 
+
+// ---------- avisos en el móvil (energía llena, cofre listo)
+const LN=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
+async function notifPerm(){const L=LN();if(!NATIVE||!L||OPT.notif===0)return;try{const p=await L.checkPermissions();if(p.display!=='granted'&&p.display!=='denied')await L.requestPermissions()}catch(e){}}
+async function scheduleNotifs(){const L=LN();if(!NATIVE||!L)return;try{await L.cancel({notifications:[{id:1},{id:2}]})}catch(e){}if(OPT.notif===0||!S.flags.tut)return;const n=[],now=Date.now();tickEnergy();
+ if(S.en<100){const ms=(100-S.en)*120000-(now-S.et);n.push({id:1,title:'Villa Olvidada',body:T('¡Tu energía está llena! El pueblo te espera.'),schedule:{at:new Date(now+Math.max(120000,ms)),allowWhileIdle:true}})}
+ const cl=S.chest-now;if(cl>120000)n.push({id:2,title:'Villa Olvidada',body:T('Tu cofre de energía gratis ya está listo.'),schedule:{at:new Date(now+cl),allowWhileIdle:true}});
+ if(n.length)try{await L.schedule({notifications:n})}catch(e){}}
+async function cancelNotifs(){const L=LN();if(!NATIVE||!L)return;try{await L.cancel({notifications:[{id:1},{id:2}]})}catch(e){}}
 // ---------- salir del juego y botón atrás de Android
 function askExit(){snd('btn');popup(`<h2>${T('¿Salir del juego?')}</h2><p>${T('Tu progreso se guarda automáticamente.')}</p><div class="row"><button class="btn red" id="exY">${T('Salir')}</button><button class="btn blue" data-close>${T('Seguir jugando')}</button></div>`,p=>p.querySelector('#exY').onclick=exitGame)}
 function exitGame(){saveNow();saveOpt();try{if(MUS)MUS.pause()}catch(e){}try{AC&&AC.suspend()}catch(e){}const Ap=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;closePop();if(NATIVE&&Ap)Ap.exitApp();else scr('title')}
@@ -610,7 +620,7 @@ function onBack(){if(decoMode){const ok=document.querySelector('.dtray [data-a=o
  if(curScreen==='zone'){$('#zBack').click();return}
  askExit()}
 (()=>{const Ap=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(!NATIVE||!Ap)return;$('#exitT').style.display='';$('#exitT').onclick=askExit;
- try{Ap.addListener('backButton',onBack);Ap.addListener('appStateChange',st=>{if(!st.isActive){saveNow();saveOpt()}})}catch(e){}})();
+ try{Ap.addListener('backButton',onBack);Ap.addListener('appStateChange',st=>{if(!st.isActive){saveNow();saveOpt();scheduleNotifs()}else cancelNotifs()})}catch(e){}})();
 const DAILY=[['ui_energia','en',50],['ui_moneda','co',100],['ui_gema','ge',5],['ui_energia','en',100],['ui_moneda','co',250],['ui_gema','ge',10],['cofre_3','ge',30]];
 const dailyAvail=()=>S.daily.last!==today();
 function daily(){snd('btn');const can=dailyAvail();const day=can?(S.daily.day+1)%7:S.daily.day;
@@ -630,7 +640,7 @@ function settings(){snd('btn');const nw=innerWidth<370;const L=[['es',nw?'ES':'E
  <div class="opt"><label for="o-song">${T('Canción')}</label><select id="o-song"><option value="auto">${T('Automática (según la zona)')}</option>${SONGS.map(k=>`<option value="${k}"${OPT.song===k?' selected':''}>${k[0].toUpperCase()+k.slice(1)}</option>`).join('')}</select></div>
  <div class="opt"><span><img src="${A('ic_idioma')}" alt="">${T('Idioma')}</span><div class="seg">${L.map(([k,n])=>`<button data-l="${k}" class="${OPT.lang===k?'on':''}">${n}</button>`).join('')}</div></div>
  <div class="opt"><span><img src="${A('ic_graficos')}" alt="">${T('Gráficos')}</span><div class="seg"><button data-g="alta" class="${OPT.gfx==='alta'?'on':''}">${T('Alta')}</button><button data-g="baja" class="${OPT.gfx==='baja'?'on':''}">${T('Ahorro')}</button></div></div>
- <div class="opt"><span><img src="${A('ic_vibracion')}" alt="">${T('Vibración')}</span><div class="seg"><button data-v="1" class="${OPT.vib?'on':''}">${T('Sí')}</button><button data-v="0" class="${!OPT.vib?'on':''}">${T('No')}</button></div></div>
+ <div class="opt"><span><img src="${A('ic_vibracion')}" alt="">${T('Vibración')}</span><div class="seg"><button data-v="1" class="${OPT.vib?'on':''}">${T('Sí')}</button><button data-v="0" class="${!OPT.vib?'on':''}">${T('No')}</button></div></div>${NATIVE?`<div class="opt"><span><img src="${A('ic_buzon')}" alt="">${T('Avisos')}</span><div class="seg"><button data-n="1" class="${OPT.notif!==0?'on':''}">${T('Sí')}</button><button data-n="0" class="${OPT.notif===0?'on':''}">${T('No')}</button></div></div>`:''}
  ${OPT.dev||OPT.test?`<div class="opt"><span>${T('Modo prueba')}</span><div class="seg"><button data-x="1" class="${OPT.test?'on':''}">${T('Sí')}</button><button data-x="0" class="${!OPT.test?'on':''}">${T('No')}</button></div></div>
  <p style="font-size:12px;margin:0 0 8px;color:#8a6a45">${T('Modo prueba')}: ${T('Energía infinita y +50 estrellas para probar las zonas.')}</p>`:''}
  <div class="row"><button class="btn blue" data-close>${T('Listo')}</button><button class="btn small red" id="rst">${T('Empezar de cero')}</button></div><div class="row" style="margin-top:4px"><button class="btn small blue" id="pvp">${T('Privacidad')}</button><button class="btn small red" id="exb">${T('Salir del juego')}</button>${NATIVE?`<button class="btn small blue" id="pva">${T('Anuncios: consentimiento')}</button>`:''}</div>`,p=>{
@@ -640,7 +650,7 @@ function settings(){snd('btn');const nw=innerWidth<370;const L=[['es',nw?'ES':'E
  p.querySelector('#o-song').value=OPT.song;p.querySelector('#o-song').onchange=e=>{OPT.song=e.target.value;saveOpt();restartMusic()};
  p.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{OPT.lang=b.dataset.l;saveOpt();applyLang();refreshAll();settings()});
  p.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{OPT.gfx=b.dataset.g;saveOpt();document.body.classList.toggle('lowfx',OPT.gfx==='baja');settings();if(curScreen==='zone')drawScene()});
- p.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{OPT.vib=+b.dataset.v;saveOpt();buzz(30);settings()});
+ p.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{OPT.vib=+b.dataset.v;saveOpt();buzz(30);settings()});p.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{OPT.notif=+b.dataset.n;saveOpt();if(OPT.notif)notifPerm();settings()});
  p.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const on=+b.dataset.x;if(on&&!OPT.test){S.st+=50;save()}OPT.test=on;saveOpt();refreshAll();settings()});
  p.querySelector('#exb').onclick=()=>{closePop();setTimeout(askExit,150)};p.querySelector('#pvp').onclick=()=>window.open('https://github.com/fibla35/villa-olvidada/blob/main/PRIVACY.md','_blank');const pa=p.querySelector('#pva');if(pa)pa.onclick=async()=>{const M=AdM();if(!M)return;try{await M.requestConsentInfo();await (M.showPrivacyOptionsForm?M.showPrivacyOptionsForm():M.showConsentForm())}catch(e){toast(T('No disponible ahora'))}};p.querySelector('#rst').onclick=()=>popup(`<h2>${T('¿Empezar de cero?')}</h2><p>${T('Se borrará todo tu progreso.')}</p><div class="row"><button class="btn blue" data-close>${T('Cancelar')}</button><button class="btn small red" id="rst2">${T('Borrar')}</button></div>`,q=>q.querySelector('#rst2').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()})})}
 function refreshAll(){['#vhud','#zhud','#bhud'].forEach(s=>hud($(s),1));lastOrdersKey='';if(curScreen==='village')renderVillage();if(curScreen==='board'){renderBoard(true);info(sel)}if(curScreen==='zone'){$('#ztitle').textContent=(ZI[S.cur].ev?T('Evento'):T('Capítulo')+' '+(ZI[S.cur].idx+1))+' · '+T(ZI[S.cur].n);renderMarkers()}updTools()}

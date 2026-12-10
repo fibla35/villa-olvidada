@@ -705,5 +705,9 @@ Salir@@Sortir@@Exit
 Tu progreso se guarda automáticamente.@@El teu progrés es desa automàticament.@@Your progress is saved automatically.
 Seguir jugando@@Continuar jugant@@Keep playing
 ¡Generador al máximo!@@Generador al màxim!@@Generator maxed out!
-Tócalo para sacar objetos. Mejóralo: más cargas y mejores objetos.@@Toca'l per treure objectes. Millora'l: més càrregues i millors objectes.@@Tap it to get items. Upgrade it: more charges and better items.`;
+Avisos@@Avisos@@Notifications
+¡Tu energía está llena! El pueblo te espera.@@La teva energia és plena! El poble t'espera.@@Your energy is full! The village is waiting.
+Tu cofre de energía gratis ya está listo.@@El teu cofre d'energia gratis ja és a punt.@@Your free energy chest is ready.
+Baúl lleno: vendidos@@Bagul ple: venuts@@Chest full: sold
+Mejóralo: más y mejores objetos.@@Millora'l: més i millors objectes.@@Upgrade: more and better items.`;
 (function(){window.TR={ca:{},en:{}};TRX.split('\n').forEach(l=>{const p=l.split('@@');if(p.length===3){TR.ca[p[0]]=p[1];TR.en[p[0]]=p[2]}})})();

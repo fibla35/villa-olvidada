@@ -2,5 +2,13 @@
   "appId": "com.fibla35.villaolvidada",
   "appName": "Villa Olvidada",
   "webDir": "www",
-  "android": { "backgroundColor": "#1f7fb6" }
+  "android": {
+    "backgroundColor": "#1f7fb6"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_villa",
+      "iconColor": "#1f7fb6"
+    }
+  }
 }

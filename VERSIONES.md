@@ -17,6 +17,7 @@
 ## Versiones
 | Versión | Fecha | Novedades |
 | --- | --- | --- |
+| 1.2.0 | 10 dic 2026 | Avisos en el móvil (energía llena y cofre listo, se pueden desactivar en Ajustes). Mejorar generadores también con gemas. Los eventos vuelven cada año con sus premios. El baúl vende solo lo más antiguo al pasar de 40 objetos. Acto 5 más suave (capítulos finales ~8 h de energía en vez de ~11 h). |
 | 1.1.4 | 10 dic 2026 | Revisión completa (bot que juega los 74 capítulos y los 8 eventos). Arreglado: un generador podía no aparecer si el tablero estaba lleno al cambiar de capítulo. Nuevo: mejorar generadores con monedas (antes decía "junta dos iguales" pero no había forma). Premio diario se abre solo una vez al día. Pantallas pequeñas (320 px) arregladas. Dificultad final algo más suave. |
 | 1.1.3 | 4 dic 2026 | Salir del juego: botón en la pantalla de inicio y en Ajustes, con confirmación. El botón atrás de Android cierra ventanas, vuelve al pueblo o pregunta si quieres salir. Se guarda la partida al salir o al pasar a segundo plano, y la música se reanuda bien al volver. |
 | 1.1.2 | 4 dic 2026 | Optimización: gráficos en modo bajo automáticamente en móviles modestos; el sonido se pausa del todo cuando la app pasa a segundo plano (ahorra batería). |
