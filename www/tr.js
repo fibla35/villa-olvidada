@@ -703,5 +703,7 @@ Salir del juego@@Sortir del joc@@Exit game
 Salir@@Sortir@@Exit
 ¿Salir del juego?@@Vols sortir del joc?@@Exit the game?
 Tu progreso se guarda automáticamente.@@El teu progrés es desa automàticament.@@Your progress is saved automatically.
-Seguir jugando@@Continuar jugant@@Keep playing`;
+Seguir jugando@@Continuar jugant@@Keep playing
+¡Generador al máximo!@@Generador al màxim!@@Generator maxed out!
+Tócalo para sacar objetos. Mejóralo: más cargas y mejores objetos.@@Toca'l per treure objectes. Millora'l: més càrregues i millors objectes.@@Tap it to get items. Upgrade it: more charges and better items.`;
 (function(){window.TR={ca:{},en:{}};TRX.split('\n').forEach(l=>{const p=l.split('@@');if(p.length===3){TR.ca[p[0]]=p[1];TR.en[p[0]]=p[2]}})})();

@@ -17,6 +17,7 @@
 ## Versiones
 | Versión | Fecha | Novedades |
 | --- | --- | --- |
+| 1.1.4 | 10 dic 2026 | Revisión completa (bot que juega los 74 capítulos y los 8 eventos). Arreglado: un generador podía no aparecer si el tablero estaba lleno al cambiar de capítulo. Nuevo: mejorar generadores con monedas (antes decía "junta dos iguales" pero no había forma). Premio diario se abre solo una vez al día. Pantallas pequeñas (320 px) arregladas. Dificultad final algo más suave. |
 | 1.1.3 | 4 dic 2026 | Salir del juego: botón en la pantalla de inicio y en Ajustes, con confirmación. El botón atrás de Android cierra ventanas, vuelve al pueblo o pregunta si quieres salir. Se guarda la partida al salir o al pasar a segundo plano, y la música se reanuda bien al volver. |
 | 1.1.2 | 4 dic 2026 | Optimización: gráficos en modo bajo automáticamente en móviles modestos; el sonido se pausa del todo cuando la app pasa a segundo plano (ahorra batería). |
 | 1.1.1 | 3 dic 2026 | Baúl de recuerdos: los objetos de familias que el capítulo no usa se guardan solos y vuelven cuando hacen falta (se pueden vender). Fusión: solo se juntan los 2 objetos que arrastras. |
